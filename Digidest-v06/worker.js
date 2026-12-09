@@ -1034,9 +1034,10 @@ function secondsUntilUTCMidnight() {
 
 // ── TELEGRAM ──
 async function handleTelegramWebhook(req, env, ctx) {
-  var secret = req.headers.get('X-Telegram-Bot-Api-Secret-Token');
-  var expectedSecret = env.DIGDEST_TELEGRAM_WEBHOOK_SECRET || "";
-  if (expectedSecret && secret !== expectedSecret) {
+  // Fail closed: no configured secret means no webhook access.
+  var secret = req.headers.get('X-Telegram-Bot-Api-Secret-Token') || '';
+  var expectedSecret = env.DIGDEST_TELEGRAM_WEBHOOK_SECRET;
+  if (!expectedSecret || !timingSafeEqual(secret, expectedSecret)) {
     return new Response('Forbidden', { status: 403 });
   }
 
