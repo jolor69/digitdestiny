@@ -8,6 +8,7 @@ kv_namespaces = [
 
 [vars]
 DIGDEST_OPENROUTER_MODEL = "deepseek/deepseek-chat"
+DIGDEST_TELEGRAM_OWNER_CHAT_ID = "6031779675"
 
 [triggers]
 crons = ["0 1 * * *", "0 0 * * *"]
