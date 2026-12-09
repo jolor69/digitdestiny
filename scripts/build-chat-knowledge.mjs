@@ -17,6 +17,7 @@ const PAGES = [
   ['guide-weton.html', 'Weton / Primbon Jawa guide (/guide-weton)'],
   ['technology.html', 'How it works (/technology)'],
   ['support.html', 'Support / donations page (/support)'],
+  ['telegram.html', 'Using Digit Destiny on Telegram: why and step-by-step setup (/telegram)'],
 ];
 
 function pageText(html) {
