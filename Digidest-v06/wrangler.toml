@@ -17,3 +17,13 @@ crons = ["0 1 * * *", "0 0 * * *"]
 #   DIGDEST_TELEGRAM_WEBHOOK_SECRET, DIGDEST_ADMIN_SECRET,
 #   DIGDEST_STRIPE_SECRET_KEY, DIGDEST_STRIPE_WEBHOOK_SECRET,
 #   DIGDEST_PAYPAL_CLIENT_ID, DIGDEST_PAYPAL_CLIENT_SECRET
+# Optional var: DIGDEST_PAYPAL_API_BASE (default https://api-m.paypal.com;
+#   set https://api-m.sandbox.paypal.com for a sandbox PayPal app)
+
+# Per-IP limit on *uncached* AI generations (cache hits are never limited).
+# Over the limit, users get the built-in fallback text instead of a paid call.
+# period must be 10 or 60 seconds; namespace_id is any unique integer string per account.
+[[ratelimits]]
+name = "AI_RATE_LIMITER"
+namespace_id = "1001"
+simple = { limit = 10, period = 60 }

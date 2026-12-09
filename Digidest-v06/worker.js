@@ -22,6 +22,13 @@ var ARCHETYPES = {
 
 var READING_TYPES = ['core', 'strengths', 'shadow', 'love_work'];
 
+var ZODIAC_ELEMENTS = ['Wood', 'Fire', 'Earth', 'Metal', 'Water'];
+var ZODIAC_ANIMALS = ['Rat', 'Ox', 'Tiger', 'Rabbit', 'Dragon', 'Snake', 'Horse', 'Goat', 'Monkey', 'Rooster', 'Dog', 'Pig'];
+
+// Donation bounds (USD). Upper cap guards against typos and card-testing probes.
+var DONATION_MIN = 1;
+var DONATION_MAX = 500;
+
 // ── CORS ──
 function corsHeaders(origin) {
   return {
@@ -41,6 +48,42 @@ function jsonResponse(data, status) {
 
 function errorResponse(code, message, status) {
   return jsonResponse({ error: true, code: code, message: message }, status || 400);
+}
+
+// ── ADMIN AUTH ──
+// Fails closed: if DIGDEST_ADMIN_SECRET is not configured, admin routes are
+// disabled rather than open. Prefer the Authorization: Bearer header; the
+// ?secret= query param is still accepted for existing scripts but ends up in logs.
+function timingSafeEqual(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false;
+  var diff = 0;
+  for (var i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
+function isAdmin(req, env) {
+  var expected = env.DIGDEST_ADMIN_SECRET;
+  if (!expected) return false;
+  var auth = req.headers.get('Authorization') || '';
+  var provided = auth.indexOf('Bearer ') === 0
+    ? auth.slice(7)
+    : new URL(req.url).searchParams.get('secret');
+  return timingSafeEqual(provided || '', expected);
+}
+
+// ── AI RATE LIMIT ──
+// Called only on a cache miss, right before a paid AI call, so cached reads
+// are never throttled. Uses the AI_RATE_LIMITER binding (wrangler.toml);
+// if the binding is missing (e.g. local dev) the call is allowed.
+async function aiRateLimited(req, env) {
+  if (!env.AI_RATE_LIMITER) return false;
+  var ip = req.headers.get('CF-Connecting-IP') || 'unknown';
+  try {
+    var res = await env.AI_RATE_LIMITER.limit({ key: 'ai:' + ip });
+    return !res.success;
+  } catch (e) {
+    return false;
+  }
 }
 
 // ── NUMEROLOGY ──
@@ -789,7 +832,7 @@ async function kvSet(kv, key, value, ttl) {
     } else {
       await kv.put(key, value);
     }
-  } catch (e) { console.error("sendTelegram error:", e, "token present:", !!env.DIGDEST_TELEGRAM_BOT_TOKEN); }
+  } catch (e) { console.error("kvSet error:", key, e); }
 }
 
 // ── ROUTE HANDLERS ──
@@ -840,7 +883,8 @@ async function handleReading(req, env) {
 
   var archetype = ARCHETYPES[number];
   var prompt = buildPrompt(type, number, archetype, null, lang);
-  var text = await callAI(env, prompt.system, prompt.user);
+  // Rate-limited callers get the normal fallback text instead of a paid AI call.
+  var text = (await aiRateLimited(req, env)) ? null : await callAI(env, prompt.system, prompt.user);
   text = stripMarkdown(text);
 
   if (!text || !validateAIOutput(text)) {
@@ -887,7 +931,8 @@ async function handleCompatibility(req, env) {
   }
 
   var prompt = buildPrompt('compatibility', null, null, { number_a: minNum, number_b: maxNum }, lang);
-  var text = await callAI(env, prompt.system, prompt.user);
+  // Rate-limited callers get the normal fallback text instead of a paid AI call.
+  var text = (await aiRateLimited(req, env)) ? null : await callAI(env, prompt.system, prompt.user);
   text = stripMarkdown(text);
 
   var score = 50;
@@ -941,7 +986,8 @@ async function handleDaily(number, req, env) {
 
   var archetype = ARCHETYPES[num];
   var prompt = buildPrompt('daily', num, archetype, { date: today }, lang);
-  var text = await callAI(env, prompt.system, prompt.user);
+  // Rate-limited callers get the normal fallback text instead of a paid AI call.
+  var text = (await aiRateLimited(req, env)) ? null : await callAI(env, prompt.system, prompt.user);
   text = stripMarkdown(text);
 
   if (!text || !validateAIOutput(text)) {
@@ -1181,16 +1227,13 @@ async function runHeroCron(env) {
 }
 
 // ── WARM CACHE ──
-// GET /api/warm?secret=X&n=1  — warms one number at a time (8 AI calls max per request)
+// GET /api/warm?n=1 with header "Authorization: Bearer <DIGDEST_ADMIN_SECRET>" (legacy: ?secret=X) — warms one number at a time (8 AI calls max per request)
 // Run once per number 1-9, then once with n=daily to warm today's daily insights
 // Re-running is safe — skips already-cached keys
 // ?n=status returns cache coverage without generating anything
 async function handleWarm(req, env) {
   var url = new URL(req.url);
-  var secret = url.searchParams.get('secret');
-  var adminSecret = env.DIGDEST_ADMIN_SECRET;
-
-  if (adminSecret && secret !== adminSecret) {
+  if (!isAdmin(req, env)) {
     return new Response(JSON.stringify({ error: 'Forbidden' }), { status: 403, headers: corsHeaders() });
   }
 
@@ -1438,8 +1481,11 @@ async function handleSynthesis(req, env) {
   if (!lifepath || lifepath < 1 || lifepath > 9) {
     return errorResponse('INVALID_NUMBER', 'lifepath must be 1-9');
   }
-  if (!zodiacKey) {
-    return errorResponse('INVALID_ZODIAC', 'zodiac_key required');
+  // Whitelist "<Element> <Animal>" (60 combos): zodiac_key goes into both the
+  // KV cache key and the AI prompt, so free text would mean unbounded paid calls.
+  var zParts = zodiacKey.split(' ');
+  if (zParts.length !== 2 || ZODIAC_ELEMENTS.indexOf(zParts[0]) === -1 || ZODIAC_ANIMALS.indexOf(zParts[1]) === -1) {
+    return errorResponse('INVALID_ZODIAC', 'zodiac_key must be "<Element> <Animal>", e.g. "Fire Horse"');
   }
 
   var cacheKey = 'v2:synthesis:' + lang + ':' + lifepath + ':' + zodiacKey.replace(/\s+/g, '_');
@@ -1459,7 +1505,8 @@ async function handleSynthesis(req, env) {
     ? 'Tulis potret kepribadian gabungan untuk seseorang yang merupakan Jalur Hidup ' + lifepath + ' (' + archetype + ') dan ' + zodiacKey + ' dalam zodiak Tionghoa. Gabungkan kedua sistem secara alami — jangan sebut nama sistem. Tunjukkan bagaimana keduanya menciptakan kepribadian yang unik, termasuk kekuatan dan tegangan di antara keduanya. Satu paragraf mengalir, 120-140 kata Bahasa Indonesia.'
     : 'Write a combined personality portrait for someone who is Life Path ' + lifepath + ' (' + archetype + ') and a ' + zodiacKey + ' in the Chinese zodiac. Weave both systems together naturally — do not name the systems. Show how they create a unique personality, including the strengths and tensions between them. One flowing paragraph, 120-140 words.';
 
-  var text = await callAI(env, system, user);
+  // Rate-limited callers get the normal fallback text instead of a paid AI call.
+  var text = (await aiRateLimited(req, env)) ? null : await callAI(env, system, user);
   text = stripMarkdown(text);
 
   if (!text || !validateAIOutput(text)) {
@@ -1533,7 +1580,8 @@ async function handleWetonReading(req, env) {
   }
 
   var prompt = buildWetonPrompt('weton_character', weton, lang);
-  var text = await callAI(env, prompt.system, prompt.user);
+  // Rate-limited callers get the normal fallback text instead of a paid AI call.
+  var text = (await aiRateLimited(req, env)) ? null : await callAI(env, prompt.system, prompt.user);
   text = stripMarkdown(text);
 
   if (!text || !validateAIOutput(text)) {
@@ -1563,7 +1611,8 @@ async function handleWetonJodoh(req, env) {
   }
 
   var prompt = buildWetonPrompt('weton_compat', jodoh, lang);
-  var text = await callAI(env, prompt.system, prompt.user);
+  // Rate-limited callers get the normal fallback text instead of a paid AI call.
+  var text = (await aiRateLimited(req, env)) ? null : await callAI(env, prompt.system, prompt.user);
   text = stripMarkdown(text);
 
   if (!text || !validateAIOutput(text)) {
@@ -1597,7 +1646,8 @@ async function handleWetonPetungan(req, env) {
   }
 
   var prompt = buildWetonPrompt('weton_goodday', match, lang);
-  var text = await callAI(env, prompt.system, prompt.user);
+  // Rate-limited callers get the normal fallback text instead of a paid AI call.
+  var text = (await aiRateLimited(req, env)) ? null : await callAI(env, prompt.system, prompt.user);
   text = stripMarkdown(text);
 
   if (!text || !validateAIOutput(text)) {
@@ -1652,7 +1702,9 @@ async function handleStripeCheckout(req, env) {
   if (!body || !body.amount) return errorResponse('INVALID_AMOUNT', 'amount is required');
 
   var amount = parseFloat(body.amount);
-  if (!amount || amount < 1) return errorResponse('INVALID_AMOUNT', 'amount must be at least 1');
+  if (!isFinite(amount) || amount < DONATION_MIN || amount > DONATION_MAX) {
+    return errorResponse('INVALID_AMOUNT', 'amount must be between ' + DONATION_MIN + ' and ' + DONATION_MAX);
+  }
 
   var interval = body.interval === 'month' ? 'month' : null;
   var mode = interval ? 'subscription' : 'payment';
@@ -1723,20 +1775,61 @@ async function handleStripeWebhook(req, env) {
   return new Response('OK', { status: 200 });
 }
 
-// PayPal's JS SDK handles the capture flow client-side; this just logs a
-// successful donation server-side for parity with the Stripe path, since
-// PayPal's OAuth client-credentials REST flow is meaningfully more backend
-// code than reusing the SDK's onApprove result.
+// PayPal's JS SDK captures the order client-side, then the page reports the
+// order_id here. The client's claim is never trusted: the order is looked up
+// with PayPal's REST API (OAuth client-credentials) and only a COMPLETED order
+// is logged, with the amount PayPal reports, not the one the browser sent.
+// DIGDEST_PAYPAL_API_BASE: https://api-m.paypal.com (live, default) or
+// https://api-m.sandbox.paypal.com (sandbox).
+async function getPaypalAccessToken(env, apiBase) {
+  var res = await fetch(apiBase + '/v1/oauth2/token', {
+    method: 'POST',
+    headers: {
+      'Authorization': 'Basic ' + btoa(env.DIGDEST_PAYPAL_CLIENT_ID + ':' + env.DIGDEST_PAYPAL_CLIENT_SECRET),
+      'Content-Type': 'application/x-www-form-urlencoded'
+    },
+    body: 'grant_type=client_credentials'
+  });
+  if (!res.ok) return null;
+  var data = await res.json().catch(function() { return null; });
+  return data && data.access_token ? data.access_token : null;
+}
+
 async function handlePaypalLog(req, env) {
   var body = await req.json().catch(function() { return null; });
-  if (!body || !body.order_id || !body.amount) {
-    return errorResponse('INVALID_REQUEST', 'order_id and amount are required');
+  var orderId = body && typeof body.order_id === 'string' ? body.order_id : '';
+  if (!/^[A-Z0-9]{10,30}$/.test(orderId)) {
+    return errorResponse('INVALID_REQUEST', 'valid order_id is required');
+  }
+  if (!env.DIGDEST_PAYPAL_CLIENT_ID || !env.DIGDEST_PAYPAL_CLIENT_SECRET) {
+    return errorResponse('PAYPAL_NOT_CONFIGURED', 'PayPal verification unavailable', 503);
   }
 
-  await kvSet(env.DIGIT_DESTINY_KV, 'donation:paypal:' + body.order_id, JSON.stringify({
-    amount: body.amount,
-    interval: body.interval === 'month' ? 'month' : null,
+  var kvKey = 'donation:paypal:' + orderId;
+  if (await kvGet(env.DIGIT_DESTINY_KV, kvKey)) return jsonResponse({ ok: true });
+
+  var apiBase = env.DIGDEST_PAYPAL_API_BASE || 'https://api-m.paypal.com';
+  var token = await getPaypalAccessToken(env, apiBase);
+  if (!token) return errorResponse('PAYPAL_ERROR', 'Could not verify order', 502);
+
+  var res = await fetch(apiBase + '/v2/checkout/orders/' + orderId, {
+    headers: { 'Authorization': 'Bearer ' + token }
+  });
+  if (!res.ok) return errorResponse('PAYPAL_ORDER_NOT_FOUND', 'Order not found', 404);
+  var order = await res.json().catch(function() { return null; });
+  if (!order || order.status !== 'COMPLETED') {
+    return errorResponse('PAYPAL_NOT_COMPLETED', 'Order is not completed', 400);
+  }
+
+  var unit = order.purchase_units && order.purchase_units[0];
+  var amt = unit && unit.amount ? unit.amount : {};
+  await kvSet(env.DIGIT_DESTINY_KV, kvKey, JSON.stringify({
+    amount: amt.value ? parseFloat(amt.value) : null,
+    currency: amt.currency_code || null,
+    // PayPal one-time orders only; the "monthly" toggle is not a real subscription here.
+    interval: null,
     provider: 'paypal',
+    verified: true,
     created_at: new Date().toISOString()
   }));
 

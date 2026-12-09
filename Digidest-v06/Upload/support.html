@@ -108,7 +108,7 @@
       <div class="custom-row">
         <span data-lang-text="en">Custom:</span><span data-lang-text="id">Kustom:</span>
         <span>$</span>
-        <input class="custom-input" id="customAmount" type="number" min="1" step="1" placeholder="0">
+        <input class="custom-input" id="customAmount" type="number" min="1" max="500" step="1" placeholder="0">
       </div>
 
       <button class="pay-btn stripe" id="stripeBtn">
@@ -208,8 +208,8 @@
 
     document.getElementById('stripeBtn').addEventListener('click', function() {
       var btn = this;
-      if (!selectedAmount || selectedAmount < 1) {
-        showStatus('Please choose or enter an amount of at least $1.', true);
+      if (!selectedAmount || selectedAmount < 1 || selectedAmount > 500) {
+        showStatus('Please choose or enter an amount between $1 and $500.', true);
         return;
       }
       btn.disabled = true;
