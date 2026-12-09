@@ -1224,116 +1224,424 @@ async function handleTelegramWebhook(req, env, ctx) {
 
   if (!chatId) return new Response('OK', { status: 200 });
 
-  // Process async — return 200 immediately
-  await processTelegramMessage(chatId, text, env);
+  // Reply after returning 200, so slow AI answers never make Telegram retry.
+  var work = processTelegramMessage(chatId, text, env, message, ctx).catch(function(e) { console.error('bot error', e); });
+  if (ctx && ctx.waitUntil) ctx.waitUntil(work); else await work;
+  // Keep the bot's command menu current (once per TG_COMMANDS_VERSION).
+  if (env.DIGDEST_TELEGRAM_BOT_TOKEN && ctx && ctx.waitUntil && (await kvGet(env.DIGIT_DESTINY_KV, 'tgmeta:commands')) !== TG_COMMANDS_VERSION) {
+    ctx.waitUntil(setTelegramCommands(env));
+  }
 
   return new Response('OK', { status: 200 });
 }
 
-async function processTelegramMessage(chatId, text, env) {
-  text = text.trim();
+// Bot commands. Every reply is computed with the same functions as the web
+// app, so Telegram users get the complete app: Life Path readings, zodiac,
+// weton, jodoh, good days, the AI assistant (any non-command text) and feedback.
+// Per-chat record tg:<chatId> = { chat_id, number, birth_date, lang, active, subscribed_at }.
+var TG_COMMANDS_VERSION = 'v2';
+var TG_EVENTS = {
+  house: 'building_house', rumah: 'building_house', build: 'building_house', bangun: 'building_house',
+  move: 'moving_house_pancasuda', pindah: 'moving_house_pancasuda',
+  wedding: 'wedding_month', nikah: 'wedding_month', menikah: 'wedding_month'
+};
+var TG_READING_ALIASES = { core: 'core', strengths: 'strengths', kekuatan: 'strengths', shadow: 'shadow', bayangan: 'shadow', love: 'love_work', work: 'love_work', cinta: 'love_work', love_work: 'love_work' };
+var MONTH_NAMES = {
+  en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+  id: ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember']
+};
+var ZODIAC_ID = { Rat: 'Tikus', Ox: 'Kerbau', Tiger: 'Macan', Rabbit: 'Kelinci', Dragon: 'Naga', Snake: 'Ular', Horse: 'Kuda', Goat: 'Kambing', Monkey: 'Monyet', Rooster: 'Ayam', Dog: 'Anjing', Pig: 'Babi',
+  Wood: 'Kayu', Fire: 'Api', Earth: 'Tanah', Metal: 'Logam', Water: 'Air' };
 
-  if (text.startsWith('/start')) {
-    var parts = text.split(' ');
-    var dateArg = parts[1] ? parts[1].trim() : '';
+var TG_TEXT = {
+  en: {
+    help: 'Digit Destiny on Telegram: everything the app does, right here.\n\n' +
+      'YOU\n/start YYYY-MM-DD: save your birth date and get a daily insight each morning\n/number: your Life Path number and its meaning\n/reading strengths | shadow | love: more of your reading\n/zodiac: your Chinese zodiac\n/today: today\'s insight and today\'s Javanese day\n\n' +
+      'WETON (PRIMBON JAWA)\n/weton: your weton, neptu and wuku\n/jodoh YYYY-MM-DD: weton compatibility with someone\n/match YYYY-MM-DD: Life Path compatibility with someone\n/goodday house | move | wedding [YYYY-MM]: good days in a month\n/check house | move | wedding YYYY-MM-DD: check one date\n\n' +
+      'MORE\nJust type a question: the AI assistant answers from the app\'s guides\n/feedback your message: send a message to the developer\n/lang en | id: language\n/daily on | off: the morning message\n/forget: delete everything saved about you\n\n' +
+      'Any command also accepts a date instead of your saved one, e.g. /weton 1995-08-17.\nApp: ' + APP_DOMAIN,
+    needBirth: 'I need your birth date first. Send /start YYYY-MM-DD, for example /start 1990-03-15.\n(Or add a date to this command.)',
+    badDate: 'I could not read that date. Please write it as YYYY-MM-DD, e.g. 1990-03-15.',
+    welcomeNoDate: 'Welcome to Digit Destiny.\n\nSend your birth date to begin:\n/start YYYY-MM-DD (e.g. /start 1990-03-15)\n\nOr type /help to see everything I can do, or just ask me a question.',
+    saved: 'Saved. Your Life Path Number is {n}: {arch}.\nYour weton is {weton} (neptu {neptu}).\n\nI will send you a short insight every morning (turn off with /daily off).\n\nTry /number, /weton, /zodiac or /goodday house. Type /help for everything, or just ask me a question.',
+    profile: 'Your profile\nBirth date: {date}\nLife Path: {n} ({arch})\nWeton: {weton}, neptu {neptu}\nChinese zodiac: {zodiac}\nLanguage: English\nMorning message: {daily}\n\nFull reading: ' + APP_DOMAIN,
+    profileOld: 'Your Life Path Number: {n} ({arch}).\nSend /start YYYY-MM-DD once more so I can also use your birth date for weton, zodiac and good days.',
+    lifePath: 'Life Path {n}: {arch}\n{steps}\n\n{text}\n\nMore: /reading strengths, /reading shadow, /reading love',
+    readingHead: { core: 'Core', strengths: 'Strengths', shadow: 'Shadow', love_work: 'Love and work' },
+    readingUsage: 'Choose a part: /reading strengths, /reading shadow or /reading love.',
+    zodiac: 'Chinese zodiac for {year}: {element} {animal}.\nBased on the birth year only. If you were born in January or early February, before Lunar New Year, you may belong to the previous year\'s animal.\n\nThe full zodiac portrait is in the app: ' + APP_DOMAIN,
+    weton: 'Your weton is {weton} ({java}), neptu {wn} + {pn} = {neptu}, wuku {wuku}.\nIf you were born after Maghrib (sunset), traditionally it counts as the next day.\n\n{text}\n\nCompatibility: /jodoh YYYY-MM-DD',
+    jodohUsage: 'Send the other person\'s birth date: /jodoh YYYY-MM-DD\n(or two dates: /jodoh YYYY-MM-DD YYYY-MM-DD)',
+    jodoh: 'Jodoh: {a} ({na}) + {b} ({nb}) = {total}, remainder {rem} of 8: {cat}\n\n{text}\n\nA cultural reflection, not a verdict on a relationship. How it works: ' + APP_DOMAIN + '/guide-weton',
+    matchUsage: 'Send the other person\'s birth date: /match YYYY-MM-DD',
+    match: 'Life Path {a} and {b}: compatibility {score}/100\n\n{text}',
+    todayJava: 'Today in the Javanese calendar ({date}): {weton}, neptu {neptu}, month {month}.\nStarting to build a house: {house}.\nWeddings this month: {wedding}.',
+    todayHead: 'Life Path {n} · Today\n\n{text}\n\n',
+    good: 'favorable', reconsider: 'reconsider', avoided: 'traditionally avoided', notAvoided: 'not avoided',
+    eventUsage: 'Choose an event: house (start building), move (moving house) or wedding.\nExamples:\n/goodday house 2027-01\n/check move 2027-01-04',
+    eventNames: { building_house: 'starting to build a house', moving_house_pancasuda: 'moving house', wedding_month: 'a wedding' },
+    monthUsage: 'Write the month as YYYY-MM, e.g. 2027-01.',
+    gooddayHead: 'Good days for {event} in {month}:\n',
+    gooddayNone: 'No favorable days this month by this rule.',
+    weddingMonth: 'Weddings in {month}: the Javanese month here is {jm}.\n{lines}\n\nSuro, Mulud, Poso and Apit are traditionally avoided. For the couple\'s own match, use /jodoh.',
+    checkHead: '{date} ({weton}, neptu {neptu}) for {event}: {verdict}\n{calc}{meaning}',
+    formulaNote: '\n\nRule attributed to Primbon Betaljemur Adammakna by popular Indonesian sources; not checked against the book itself. Sources: ' + APP_DOMAIN + '/guide-weton#sources',
+    feedbackUsage: 'Write your message after the command, e.g.\n/feedback The jodoh text for Pesthi has a typo.',
+    feedbackThanks: 'Thank you! Your message was sent to the developer. They may reply here.',
+    langSet: 'Language set to English.',
+    dailyOn: 'Morning message is on.', dailyOff: 'Morning message is off. Turn it back on with /daily on.',
+    dailyUsage: 'Use /daily on or /daily off.',
+    stop: 'You have unsubscribed from the morning message. /daily on turns it back on.',
+    forgot: 'Done. Your birth date, settings and chat history are deleted.',
+    limited: 'That is a lot of messages in one minute. Please wait a moment and try again.',
+    aiDown: 'Sorry, the assistant could not answer right now. Please try again shortly.',
+    unknown: 'I don\'t know that command. Type /help to see what I can do, or just ask me a question.',
+    replyFromDev: 'Reply from the Digit Destiny developer:\n\n'
+  },
+  id: {
+    help: 'Digit Destiny di Telegram: semua fitur aplikasi, langsung di sini.\n\n' +
+      'KAMU\n/start YYYY-MM-DD: simpan tanggal lahir dan dapatkan wawasan harian tiap pagi\n/number: angka Jalur Hidup dan maknanya\n/reading kekuatan | bayangan | cinta: bagian lain dari bacaanmu\n/zodiac: zodiak Tionghoa\n/today: wawasan hari ini dan hari Jawa hari ini\n\n' +
+      'WETON (PRIMBON JAWA)\n/weton: weton, neptu, dan wuku\n/jodoh YYYY-MM-DD: kecocokan weton dengan seseorang\n/match YYYY-MM-DD: kecocokan Jalur Hidup dengan seseorang\n/goodday rumah | pindah | nikah [YYYY-MM]: hari baik dalam sebulan\n/check rumah | pindah | nikah YYYY-MM-DD: cek satu tanggal\n\n' +
+      'LAINNYA\nKetik pertanyaan apa saja: asisten AI menjawab dari panduan aplikasi\n/feedback pesanmu: kirim pesan ke pengembang\n/lang en | id: bahasa\n/daily on | off: pesan pagi\n/forget: hapus semua data tentangmu\n\n' +
+      'Setiap perintah juga bisa diberi tanggal lain, misalnya /weton 1995-08-17.\nAplikasi: ' + APP_DOMAIN,
+    needBirth: 'Saya perlu tanggal lahirmu dulu. Kirim /start YYYY-MM-DD, misalnya /start 1990-03-15.\n(Atau tambahkan tanggal pada perintah ini.)',
+    badDate: 'Tanggal tidak terbaca. Tulis sebagai YYYY-MM-DD, misalnya 1990-03-15.',
+    welcomeNoDate: 'Selamat datang di Digit Destiny.\n\nKirim tanggal lahirmu untuk mulai:\n/start YYYY-MM-DD (misalnya /start 1990-03-15)\n\nAtau ketik /help untuk melihat semua fitur, atau langsung ajukan pertanyaan.',
+    saved: 'Tersimpan. Angka Jalur Hidupmu {n}: {arch}.\nWetonmu {weton} (neptu {neptu}).\n\nSaya akan mengirim wawasan singkat setiap pagi (matikan dengan /daily off).\n\nCoba /number, /weton, /zodiac atau /goodday rumah. Ketik /help untuk semuanya, atau langsung bertanya.',
+    profile: 'Profilmu\nTanggal lahir: {date}\nJalur Hidup: {n} ({arch})\nWeton: {weton}, neptu {neptu}\nZodiak Tionghoa: {zodiac}\nBahasa: Indonesia\nPesan pagi: {daily}\n\nBacaan lengkap: ' + APP_DOMAIN,
+    profileOld: 'Angka Jalur Hidupmu: {n} ({arch}).\nKirim /start YYYY-MM-DD sekali lagi agar tanggal lahirmu juga bisa dipakai untuk weton, zodiak, dan hari baik.',
+    lifePath: 'Jalur Hidup {n}: {arch}\n{steps}\n\n{text}\n\nLainnya: /reading kekuatan, /reading bayangan, /reading cinta',
+    readingHead: { core: 'Inti', strengths: 'Kekuatan', shadow: 'Sisi bayangan', love_work: 'Cinta dan karier' },
+    readingUsage: 'Pilih bagian: /reading kekuatan, /reading bayangan atau /reading cinta.',
+    zodiac: 'Zodiak Tionghoa untuk tahun {year}: {animal} {element}.\nBerdasarkan tahun lahir saja. Jika lahir pada Januari atau awal Februari, sebelum Imlek, kamu mungkin termasuk hewan tahun sebelumnya.\n\nPotret zodiak lengkap ada di aplikasi: ' + APP_DOMAIN,
+    weton: 'Wetonmu {java}, neptu {wn} + {pn} = {neptu}, wuku {wuku}.\nJika lahir setelah Maghrib, secara tradisi dihitung sebagai hari berikutnya.\n\n{text}\n\nKecocokan: /jodoh YYYY-MM-DD',
+    jodohUsage: 'Kirim tanggal lahir orang tersebut: /jodoh YYYY-MM-DD\n(atau dua tanggal: /jodoh YYYY-MM-DD YYYY-MM-DD)',
+    jodoh: 'Jodoh: {a} ({na}) + {b} ({nb}) = {total}, sisa {rem} dari 8: {cat}\n\n{text}\n\nRefleksi budaya, bukan vonis atas suatu hubungan. Cara kerjanya: ' + APP_DOMAIN + '/guide-weton',
+    matchUsage: 'Kirim tanggal lahir orang tersebut: /match YYYY-MM-DD',
+    match: 'Jalur Hidup {a} dan {b}: kecocokan {score}/100\n\n{text}',
+    todayJava: 'Hari ini dalam kalender Jawa ({date}): {weton}, neptu {neptu}, bulan {month}.\nMulai membangun rumah: {house}.\nPernikahan bulan ini: {wedding}.',
+    todayHead: 'Jalur Hidup {n} · Hari ini\n\n{text}\n\n',
+    good: 'baik', reconsider: 'pertimbangkan kembali', avoided: 'secara tradisi dihindari', notAvoided: 'tidak dihindari',
+    eventUsage: 'Pilih acara: rumah (mulai membangun), pindah (pindah rumah) atau nikah.\nContoh:\n/goodday rumah 2027-01\n/check pindah 2027-01-04',
+    eventNames: { building_house: 'mulai membangun rumah', moving_house_pancasuda: 'pindah rumah', wedding_month: 'pernikahan' },
+    monthUsage: 'Tulis bulan sebagai YYYY-MM, misalnya 2027-01.',
+    gooddayHead: 'Hari baik untuk {event} pada {month}:\n',
+    gooddayNone: 'Tidak ada hari baik bulan ini menurut rumus ini.',
+    weddingMonth: 'Pernikahan pada {month}: bulan Jawanya {jm}.\n{lines}\n\nSuro, Mulud, Poso, dan Apit secara tradisi dihindari. Untuk kecocokan pasangan, gunakan /jodoh.',
+    checkHead: '{date} ({weton}, neptu {neptu}) untuk {event}: {verdict}\n{calc}{meaning}',
+    formulaNote: '\n\nRumus ini dikaitkan dengan Primbon Betaljemur Adammakna oleh sumber populer berbahasa Indonesia; belum dicek langsung ke kitabnya. Sumber: ' + APP_DOMAIN + '/guide-weton#sources',
+    feedbackUsage: 'Tulis pesanmu setelah perintah, misalnya\n/feedback Teks jodoh Pesthi ada salah ketik.',
+    feedbackThanks: 'Terima kasih! Pesanmu sudah dikirim ke pengembang. Mereka mungkin membalas di sini.',
+    langSet: 'Bahasa diubah ke Bahasa Indonesia.',
+    dailyOn: 'Pesan pagi aktif.', dailyOff: 'Pesan pagi dimatikan. Aktifkan lagi dengan /daily on.',
+    dailyUsage: 'Gunakan /daily on atau /daily off.',
+    stop: 'Pesan pagi dihentikan. /daily on untuk mengaktifkannya lagi.',
+    forgot: 'Selesai. Tanggal lahir, pengaturan, dan riwayat obrolanmu sudah dihapus.',
+    limited: 'Terlalu banyak pesan dalam satu menit. Tunggu sebentar lalu coba lagi.',
+    aiDown: 'Maaf, asisten sedang tidak bisa menjawab. Coba lagi sebentar lagi.',
+    unknown: 'Perintah itu tidak saya kenal. Ketik /help untuk melihat fitur, atau langsung ajukan pertanyaan.',
+    replyFromDev: 'Balasan dari pengembang Digit Destiny:\n\n'
+  }
+};
 
-    if (!dateArg || !isValidDate(dateArg)) {
-      await sendTelegram(env, chatId,
-        'Welcome to Digit Destiny.\n\nTo discover your Life Path Number, send your birth date in this format:\n/start YYYY-MM-DD\n\nExample: /start 1990-03-15\n\nOr visit: ' + APP_DOMAIN);
+function fill(tpl, vars) {
+  return tpl.replace(/\{(\w+)\}/g, function(m, k) { return vars[k] != null ? vars[k] : m; });
+}
+function javaWetonName(w) { return (WEEKDAY_JAVA[w.weekday] || w.weekday) + ' ' + w.pasaran; }
+function zodiacFor(dateStr, lang) {
+  var y = parseInt(dateStr.slice(0, 4), 10);
+  var el = ZODIAC_ELEMENTS[Math.floor(mod(y - 1984, 10) / 2)], an = ZODIAC_ANIMALS[mod(y - 2020, 12)];
+  return { year: y, element: lang === 'id' ? ZODIAC_ID[el] : el, animal: lang === 'id' ? ZODIAC_ID[an] : an };
+}
+function jakartaToday() { return new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 10); }
+
+// Rate limit keyed by chat (Telegram requests all come from Telegram's IPs).
+async function tgLimited(env, chatId) {
+  if (!env.CHAT_RATE_LIMITER) return false;
+  try { return !(await env.CHAT_RATE_LIMITER.limit({ key: 'tg:' + chatId })).success; } catch (e) { return false; }
+}
+
+// Cached AI text, or generate once and cache, or the static fallback.
+async function cachedReading(env, number, type, lang) {
+  var key = 'v2:reading:' + lang + ':' + number + ':' + type;
+  var text = await kvGet(env.DIGIT_DESTINY_KV, key);
+  if (text) return text;
+  var p = buildPrompt(type, number, ARCHETYPES[number], null, lang);
+  text = stripMarkdown(await callAI(env, p.system, p.user));
+  if (text && validateAIOutput(text)) { await kvSet(env.DIGIT_DESTINY_KV, key, text); return text; }
+  return getFallback(type, number);
+}
+async function cachedWetonText(env, weton, lang) {
+  var key = WETON_READING_PREFIX + lang + ':' + weton.weton_name;
+  var text = await kvGet(env.DIGIT_DESTINY_KV, key);
+  if (text) return text;
+  var p = buildWetonPrompt('weton_character', weton, lang);
+  text = stripMarkdown(await callAI(env, p.system, p.user));
+  if (text && validateWetonReading(text, weton.weton_name)) { await kvSet(env.DIGIT_DESTINY_KV, key, text); return text; }
+  return getWetonCharacterFallback(weton.neptu);
+}
+async function cachedJodohText(env, jodoh, lang) {
+  var key = 'v2:weton:compat:' + lang + ':' + jodoh.category;
+  var text = await kvGet(env.DIGIT_DESTINY_KV, key);
+  if (text) return text;
+  var p = buildWetonPrompt('weton_compat', jodoh, lang);
+  text = stripMarkdown(await callAI(env, p.system, p.user));
+  if (text && validateAIOutput(text)) { await kvSet(env.DIGIT_DESTINY_KV, key, text); return text; }
+  return WETON_FALLBACKS.compat[jodoh.category];
+}
+async function cachedCompat(env, a, b, lang) {
+  var lo = Math.min(a, b), hi = Math.max(a, b);
+  var key = 'v2:compat:' + lang + ':' + lo + '_' + hi;
+  var raw = await kvGet(env.DIGIT_DESTINY_KV, key);
+  if (raw) { try { return JSON.parse(raw); } catch (e) {} }
+  var p = buildPrompt('compatibility', null, null, { number_a: lo, number_b: hi }, lang);
+  var text = stripMarkdown(await callAI(env, p.system, p.user));
+  if (text && validateAIOutput(text)) {
+    var ex = extractCompatScore(text);
+    var val = { score: ex.score, text: ex.text };
+    await kvSet(env.DIGIT_DESTINY_KV, key, JSON.stringify(val));
+    return val;
+  }
+  return { score: 50, text: lang === 'id'
+    ? 'Kedua angka jalur hidup ini membawa energi yang saling melengkapi bila dijalani dengan kesadaran dan saling menghormati.'
+    : 'These two life path numbers bring complementary energies that can create a meaningful connection when approached with awareness and mutual respect.' };
+}
+
+async function setTelegramCommands(env) {
+  var api = 'https://api.telegram.org/bot' + env.DIGDEST_TELEGRAM_BOT_TOKEN + '/setMyCommands';
+  var sets = {
+    en: [['start', 'Save your birth date'], ['number', 'Your Life Path number'], ['weton', 'Your Javanese weton'], ['today', 'Today\'s insight and Javanese day'],
+      ['zodiac', 'Your Chinese zodiac'], ['jodoh', 'Weton compatibility'], ['match', 'Life Path compatibility'], ['goodday', 'Good days in a month'],
+      ['check', 'Check one date'], ['reading', 'More of your reading'], ['myprofile', 'Your saved profile'], ['feedback', 'Message the developer'],
+      ['lang', 'English / Indonesia'], ['daily', 'Morning message on/off'], ['forget', 'Delete your data'], ['help', 'Everything I can do']],
+    id: [['start', 'Simpan tanggal lahir'], ['number', 'Angka Jalur Hidup'], ['weton', 'Weton Jawa'], ['today', 'Wawasan dan hari Jawa hari ini'],
+      ['zodiac', 'Zodiak Tionghoa'], ['jodoh', 'Kecocokan weton'], ['match', 'Kecocokan Jalur Hidup'], ['goodday', 'Hari baik dalam sebulan'],
+      ['check', 'Cek satu tanggal'], ['reading', 'Bagian lain bacaanmu'], ['myprofile', 'Profil tersimpan'], ['feedback', 'Pesan ke pengembang'],
+      ['lang', 'English / Indonesia'], ['daily', 'Pesan pagi on/off'], ['forget', 'Hapus datamu'], ['help', 'Semua fitur']]
+  };
+  var ok = true;
+  for (var l in sets) {
+    var body = { commands: sets[l].map(function(c) { return { command: c[0], description: c[1] }; }) };
+    if (l === 'id') body.language_code = 'id';
+    try {
+      var r = await fetch(api, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      ok = ok && r.ok;
+    } catch (e) { ok = false; }
+  }
+  if (ok) await kvSet(env.DIGIT_DESTINY_KV, 'tgmeta:commands', TG_COMMANDS_VERSION);
+}
+
+async function saveSub(env, sub) { await kvSet(env.DIGIT_DESTINY_KV, 'tg:' + sub.chat_id, JSON.stringify(sub)); }
+
+async function processTelegramMessage(chatId, text, env, message, ctx) {
+  text = (text || '').trim();
+  if (!text) return;
+  var sub = await getTelegramSub(chatId, env);
+  var from = (message && message.from) || {};
+  var lang = sub && sub.lang ? sub.lang : (String(from.language_code || '').slice(0, 2) === 'id' ? 'id' : 'en');
+  var S = TG_TEXT[lang];
+  var send = function(t) { return sendTelegram(env, chatId, String(t).slice(0, 4000)); };
+
+  var m = text.match(/^\/([a-zA-Z_]+)(?:@\w+)?\s*([\s\S]*)$/);
+  var cmd = m ? m[1].toLowerCase() : null;
+  var arg = m ? m[2].trim() : text;
+  var argDates = extractDates(arg);
+  var words = arg.toLowerCase().split(/\s+/).filter(Boolean);
+  var birth = sub && sub.birth_date ? sub.birth_date : null;
+  // A date typed after a command wins over the saved birth date.
+  function personDate() {
+    if (argDates.length) return isValidDate(argDates[0]) ? argDates[0] : 'bad';
+    if (words.length) return 'bad';
+    return birth;
+  }
+
+  if (cmd === 'start') {
+    var sd = argDates[0];
+    if (!sd) { await send(S.welcomeNoDate); return; }
+    if (!isValidDate(sd)) { await send(S.badDate); return; }
+    var calc = calculateNumber(sd), w0 = calculateWeton(sd);
+    sub = Object.assign({}, sub || {}, { chat_id: chatId, number: calc.number, birth_date: sd, lang: lang, active: true,
+      subscribed_at: (sub && sub.subscribed_at) || new Date().toISOString() });
+    await saveSub(env, sub);
+    await send(fill(S.saved, { n: calc.number, arch: ARCHETYPES[calc.number], weton: lang === 'id' ? javaWetonName(w0) : w0.weton_name + ' / ' + javaWetonName(w0), neptu: w0.neptu }));
+
+  } else if (cmd === 'help' || cmd === 'menu' || cmd === 'bantuan') {
+    await send(S.help);
+
+  } else if (cmd === 'lang' || cmd === 'bahasa') {
+    var nl = words[0] === 'id' || words[0] === 'indonesia' ? 'id' : words[0] === 'en' || words[0] === 'english' ? 'en' : (lang === 'en' ? 'id' : 'en');
+    sub = Object.assign({}, sub || { chat_id: chatId, active: false }, { lang: nl });
+    await saveSub(env, sub);
+    await send(TG_TEXT[nl].langSet);
+
+  } else if (cmd === 'myprofile' || cmd === 'profile' || cmd === 'profil') {
+    if (!sub || !sub.number) { await send(S.needBirth); return; }
+    if (!birth) { await send(fill(S.profileOld, { n: sub.number, arch: ARCHETYPES[sub.number] })); return; }
+    var pw = calculateWeton(birth), z = zodiacFor(birth, lang);
+    await send(fill(S.profile, { date: birth, n: sub.number, arch: ARCHETYPES[sub.number], weton: javaWetonName(pw), neptu: pw.neptu,
+      zodiac: lang === 'id' ? z.animal + ' ' + z.element : z.element + ' ' + z.animal, daily: sub.active ? 'on' : 'off' }));
+
+  } else if (cmd === 'number' || cmd === 'lifepath' || cmd === 'angka') {
+    var nd = personDate();
+    if (nd === 'bad') { await send(S.badDate); return; }
+    var num = nd ? calculateNumber(nd) : (sub && sub.number ? { number: sub.number, steps: [] } : null);
+    if (!num) { await send(S.needBirth); return; }
+    var core = await cachedReading(env, num.number, 'core', lang);
+    await send(fill(S.lifePath, { n: num.number, arch: ARCHETYPES[num.number], steps: num.steps.length ? num.steps.join('\n') : '', text: core }));
+
+  } else if (cmd === 'reading' || cmd === 'bacaan') {
+    var rn = sub && sub.number;
+    if (!rn) { await send(S.needBirth); return; }
+    var rt = TG_READING_ALIASES[words[0]];
+    if (!rt) { await send(S.readingUsage); return; }
+    var rtext = await cachedReading(env, rn, rt, lang);
+    await send('Life Path ' + rn + ' · ' + S.readingHead[rt] + '\n\n' + rtext);
+
+  } else if (cmd === 'zodiac' || cmd === 'zodiak' || cmd === 'shio') {
+    var zd = personDate();
+    if (zd === 'bad') { await send(S.badDate); return; }
+    if (!zd) { await send(S.needBirth); return; }
+    await send(fill(S.zodiac, zodiacFor(zd, lang)));
+
+  } else if (cmd === 'weton') {
+    var wd = personDate();
+    if (wd === 'bad') { await send(S.badDate); return; }
+    if (!wd) { await send(S.needBirth); return; }
+    var wc = calculateWeton(wd);
+    var wt = await cachedWetonText(env, wc, lang);
+    await send(fill(S.weton, { weton: wc.weton_name, java: javaWetonName(wc), wn: wc.weekday_neptu, pn: wc.pasaran_neptu, neptu: wc.neptu, wuku: wc.wuku, text: wt }));
+
+  } else if (cmd === 'jodoh') {
+    var ja, jb;
+    if (argDates.length >= 2) { ja = argDates[0]; jb = argDates[1]; }
+    else if (argDates.length === 1 && birth) { ja = birth; jb = argDates[0]; }
+    if (!ja || !jb) { await send(argDates.length === 1 ? S.needBirth : S.jodohUsage); return; }
+    if (!isValidDate(ja) || !isValidDate(jb)) { await send(S.badDate); return; }
+    var jc = calculateJodoh(ja, jb);
+    var jt = await cachedJodohText(env, jc, lang);
+    await send(fill(S.jodoh, { a: javaWetonName(calculateWeton(ja)), na: jc.neptu_a, b: javaWetonName(calculateWeton(jb)), nb: jc.neptu_b,
+      total: jc.combined_neptu, rem: mod(jc.combined_neptu, 8), cat: jc.category, text: jt }));
+
+  } else if (cmd === 'match' || cmd === 'cocok') {
+    var ma, mb;
+    if (argDates.length >= 2) { ma = argDates[0]; mb = argDates[1]; }
+    else if (argDates.length === 1 && birth) { ma = birth; mb = argDates[0]; }
+    if (!ma || !mb) { await send(argDates.length === 1 ? S.needBirth : S.matchUsage); return; }
+    if (!isValidDate(ma) || !isValidDate(mb)) { await send(S.badDate); return; }
+    var na = calculateNumber(ma).number, nb = calculateNumber(mb).number;
+    var cp = await cachedCompat(env, na, nb, lang);
+    await send(fill(S.match, { a: na, b: nb, score: cp.score, text: cp.text }));
+
+  } else if (cmd === 'today' || cmd === 'hariini') {
+    var td = jakartaToday(), tw = calculateWeton(td), tjm = getJavaneseMonth(td);
+    var th = evaluatePetungan('building_house', td, null, lang), twd = evaluatePetungan('wedding_month', td, null, lang);
+    var java = fill(S.todayJava, { date: td, weton: javaWetonName(tw), neptu: tw.neptu, month: tjm ? tjm.name : '?',
+      house: th.category + ' (' + (th.recommended ? S.good : S.reconsider) + ')', wedding: twd.recommended ? S.notAvoided : S.avoided });
+    var head = '';
+    if (sub && sub.number) head = fill(S.todayHead, { n: sub.number, text: await getDailyText(sub.number, env, lang) });
+    await send(head + java + (sub && sub.number ? '' : '\n\n' + S.needBirth.split('\n')[0]));
+
+  } else if (cmd === 'goodday' || cmd === 'gooddays' || cmd === 'haribaik' || cmd === 'check' || cmd === 'cek') {
+    var ev = TG_EVENTS[words[0]];
+    if (!ev) { await send(S.eventUsage); return; }
+    var f = PETUNGAN_FORMULAS[ev];
+    if (f.needsBirth && !birth) { await send(S.needBirth); return; }
+    var evName = S.eventNames[ev];
+    if (cmd === 'check' || cmd === 'cek') {
+      var cd = argDates[0];
+      if (!cd) { await send(S.eventUsage); return; }
+      var r = evaluatePetungan(ev, cd, birth, lang);
+      var calcLine = r.total != null
+        ? (r.birth_neptu != null ? r.birth_neptu + ' + ' + r.neptu + ' = ' + r.total : r.neptu) + ' mod ' + f.divisor + ' = ' + r.remainder + ': ' + r.category + '\n'
+        : (lang === 'id' ? 'Bulan Jawa: ' : 'Javanese month: ') + r.javanese_month + '\n';
+      await send(fill(S.checkHead, { date: cd, weton: javaWetonName(calculateWeton(cd)), neptu: r.neptu, event: evName,
+        verdict: ev === 'wedding_month' ? (r.recommended ? S.notAvoided : S.avoided) : (r.recommended ? S.good : S.reconsider), calc: calcLine, meaning: r.category_meaning }) + S.formulaNote);
       return;
     }
-
-    var calc = calculateNumber(dateArg);
-    if (!calc || calc.number < 1 || calc.number > 9) {
-      await sendTelegram(env, chatId, 'That date could not be processed. Please try again with format YYYY-MM-DD.');
+    var ym = (arg.match(/\b(\d{4})-(\d{1,2})\b/) || []);
+    var month = ym[1] ? ym[1] + '-' + pad2(+ym[2]) : jakartaToday().slice(0, 7);
+    if (!isValidEventDate(month + '-01')) { await send(S.monthUsage); return; }
+    var yy = +month.slice(0, 4), mm = +month.slice(5, 7);
+    var monthLabel = MONTH_NAMES[lang][mm - 1] + ' ' + yy;
+    var dim = new Date(Date.UTC(yy, mm, 0)).getUTCDate();
+    if (ev === 'wedding_month') {
+      var spans = [], last = null;
+      for (var d = 1; d <= dim; d++) {
+        var ds = month + '-' + pad2(d), rr = evaluatePetungan(ev, ds, null, lang);
+        if (!last || last.jm !== rr.javanese_month) { last = { jm: rr.javanese_month, from: d, to: d, ok: rr.recommended }; spans.push(last); }
+        else last.to = d;
+      }
+      var lines = spans.map(function(s) { return s.from + '–' + s.to + ' ' + MONTH_NAMES[lang][mm - 1] + ': ' + s.jm + ' (' + (s.ok ? S.notAvoided : S.avoided) + ')'; });
+      await send(fill(S.weddingMonth, { month: monthLabel, jm: spans.map(function(s) { return s.jm; }).join(' / '), lines: lines.join('\n') }) + S.formulaNote);
       return;
     }
-
-    await kvSet(env.DIGIT_DESTINY_KV, 'tg:' + chatId, JSON.stringify({
-      chat_id: chatId,
-      number: calc.number,
-      subscribed_at: new Date().toISOString(),
-      active: true
-    }));
-
-    await sendTelegram(env, chatId,
-      'Your Life Path Number is ' + calc.number + ' — ' + ARCHETYPES[calc.number] + '.\n\nYou are now subscribed to daily insights. I will send you a reading each morning.\n\nFor your full reading, visit:\n' + APP_DOMAIN + '\n\nCommands:\n/today — get today\'s insight\n/myprofile — see your number\n/weton YYYY-MM-DD — Javanese weton reading\n/jodoh YYYY-MM-DD YYYY-MM-DD — weton compatibility\n/stop — unsubscribe');
-
-  } else if (text === '/today') {
-    var sub = await getTelegramSub(chatId, env);
-    if (!sub) {
-      await sendTelegram(env, chatId, 'You are not registered yet. Send /start YYYY-MM-DD with your birth date.');
-      return;
+    var good = [];
+    for (var d2 = 1; d2 <= dim; d2++) {
+      var ds2 = month + '-' + pad2(d2), r2 = evaluatePetungan(ev, ds2, birth, lang);
+      if (r2.recommended) good.push(d2 + ' ' + MONTH_NAMES[lang][mm - 1].slice(0, 3) + ' · ' + javaWetonName(calculateWeton(ds2)) + ' · ' + r2.category);
     }
-    var daily = await getDailyText(sub.number, env);
-    await sendTelegram(env, chatId, 'Life Path ' + sub.number + ' · Today\n\n' + daily);
+    await send(fill(S.gooddayHead, { event: evName, month: monthLabel }) + (good.length ? good.join('\n') : S.gooddayNone) +
+      '\n\n' + (lang === 'id' ? 'Cek satu tanggal: /check ' : 'Check one date: /check ') + words[0] + ' YYYY-MM-DD' + S.formulaNote);
 
-  } else if (text === '/myprofile') {
-    var sub = await getTelegramSub(chatId, env);
-    if (!sub) {
-      await sendTelegram(env, chatId, 'You are not registered yet. Send /start YYYY-MM-DD with your birth date.');
-      return;
+  } else if (cmd === 'feedback' || cmd === 'masukan') {
+    if (arg.length < 5) { await send(S.feedbackUsage); return; }
+    if (await tgLimited(env, chatId)) { await send(S.limited); return; }
+    var entry = { kind: 'feedback', message: arg.slice(0, 2000), contact: 'telegram:' + chatId + (from.username ? ' @' + from.username : ''),
+      page: 'telegram', lang: lang, country: null, ts: new Date().toISOString() };
+    await env.DIGIT_DESTINY_KV.put('feedback:' + entry.ts + ':' + Math.random().toString(36).slice(2, 8), JSON.stringify(entry), { expirationTtl: 365 * 86400 });
+    if (env.DIGDEST_TELEGRAM_OWNER_CHAT_ID) {
+      await sendTelegram(env, env.DIGDEST_TELEGRAM_OWNER_CHAT_ID, ('Digit Destiny feedback (' + lang + ', Telegram)\n\n' + entry.message +
+        '\n\nContact: ' + entry.contact + '\nReply: /reply ' + chatId + ' your message').slice(0, 4000));
     }
-    await sendTelegram(env, chatId,
-      'Your Life Path Number: ' + sub.number + '\nArchetype: ' + ARCHETYPES[sub.number] +
-      '\nSubscribed: ' + sub.subscribed_at.split('T')[0] +
-      '\n\nFull reading: ' + APP_DOMAIN);
+    await send(S.feedbackThanks);
 
-  } else if (text.startsWith('/chatid')) {
-    // Used once by the owner to set DIGDEST_TELEGRAM_OWNER_CHAT_ID for feedback alerts.
-    await sendTelegram(env, chatId, 'This chat ID: ' + chatId);
+  } else if (cmd === 'reply') {
+    // Owner only: answer a feedback sender through the bot.
+    if (!env.DIGDEST_TELEGRAM_OWNER_CHAT_ID || String(chatId) !== String(env.DIGDEST_TELEGRAM_OWNER_CHAT_ID)) { await send(S.unknown); return; }
+    var rm = arg.match(/^(-?\d+)\s+([\s\S]+)$/);
+    if (!rm) { await send('Usage: /reply <chat id> <message>'); return; }
+    var target = await getTelegramSub(rm[1], env);
+    var tl = target && target.lang === 'id' ? 'id' : 'en';
+    await sendTelegram(env, rm[1], (TG_TEXT[tl].replyFromDev + rm[2]).slice(0, 4000));
+    await send('Sent to ' + rm[1] + '.');
 
-  } else if (text.startsWith('/weton')) {
-    var wetonParts = text.split(' ');
-    var wetonDateArg = wetonParts[1] ? wetonParts[1].trim() : '';
+  } else if (cmd === 'daily') {
+    if (words[0] !== 'on' && words[0] !== 'off') { await send(S.dailyUsage); return; }
+    if (words[0] === 'on' && (!sub || !sub.number)) { await send(S.needBirth); return; }
+    if (sub) { sub.active = words[0] === 'on'; await saveSub(env, sub); }
+    await send(words[0] === 'on' ? S.dailyOn : S.dailyOff);
 
-    if (!wetonDateArg || !isValidDate(wetonDateArg)) {
-      await sendTelegram(env, chatId,
-        'To discover your weton, send your birth date in this format:\n/weton YYYY-MM-DD\n\nExample: /weton 1990-03-15');
-      return;
-    }
+  } else if (cmd === 'stop') {
+    if (sub) { sub.active = false; await saveSub(env, sub); }
+    await send(S.stop);
 
-    var wetonCalc = calculateWeton(wetonDateArg);
-    var wetonCacheKey = WETON_READING_PREFIX + 'en:' + wetonCalc.weton_name;
-    var wetonText = await kvGet(env.DIGIT_DESTINY_KV, wetonCacheKey);
-    if (!wetonText) wetonText = getWetonCharacterFallback(wetonCalc.neptu);
+  } else if (cmd === 'forget' || cmd === 'hapus') {
+    await env.DIGIT_DESTINY_KV.delete('tg:' + chatId);
+    await env.DIGIT_DESTINY_KV.delete('tgchat:' + chatId);
+    await send(S.forgot);
 
-    await sendTelegram(env, chatId,
-      'Your weton is ' + wetonCalc.weton_name + ' (neptu ' + wetonCalc.neptu + ', wuku ' + wetonCalc.wuku + ').\n\n' +
-      wetonText + '\n\nFor jodoh compatibility: /jodoh YYYY-MM-DD YYYY-MM-DD\nFull reading: ' + APP_DOMAIN);
+  } else if (cmd === 'chatid') {
+    await send('This chat ID: ' + chatId);
 
-  } else if (text.startsWith('/jodoh')) {
-    var jodohParts = text.split(' ');
-    var jodohDateA = jodohParts[1] ? jodohParts[1].trim() : '';
-    var jodohDateB = jodohParts[2] ? jodohParts[2].trim() : '';
-
-    if (!jodohDateA || !jodohDateB || !isValidDate(jodohDateA) || !isValidDate(jodohDateB)) {
-      await sendTelegram(env, chatId,
-        'To check jodoh compatibility, send two birth dates:\n/jodoh YYYY-MM-DD YYYY-MM-DD\n\nExample: /jodoh 1990-03-15 1992-07-04');
-      return;
-    }
-
-    var jodohCalc = calculateJodoh(jodohDateA, jodohDateB);
-    var jodohCacheKey = 'v2:weton:compat:en:' + jodohCalc.category;
-    var jodohText = await kvGet(env.DIGIT_DESTINY_KV, jodohCacheKey);
-    if (!jodohText) jodohText = WETON_FALLBACKS.compat[jodohCalc.category];
-
-    await sendTelegram(env, chatId,
-      'Jodoh category: ' + jodohCalc.category + ' (combined neptu ' + jodohCalc.combined_neptu + ')\n\n' +
-      jodohText + '\n\nFull reading: ' + APP_DOMAIN);
-
-  } else if (text === '/stop') {
-    var subRaw = await kvGet(env.DIGIT_DESTINY_KV, 'tg:' + chatId);
-    if (subRaw) {
-      var sub = JSON.parse(subRaw);
-      sub.active = false;
-      await kvSet(env.DIGIT_DESTINY_KV, 'tg:' + chatId, JSON.stringify(sub));
-    }
-    await sendTelegram(env, chatId, 'You have unsubscribed from daily insights. Send /start to re-subscribe any time.');
+  } else if (cmd && cmd !== 'ask' && cmd !== 'tanya') {
+    await send(S.unknown);
 
   } else {
-    await sendTelegram(env, chatId,
-      'I don\'t understand that command.\n\n/today — today\'s insight\n/myprofile — your number\n/weton YYYY-MM-DD — Javanese weton reading\n/jodoh YYYY-MM-DD YYYY-MM-DD — weton compatibility\n/stop — unsubscribe');
+    // Free text (or /ask): the AI assistant, with the last few turns kept for an hour.
+    var q = arg.slice(0, 1000);
+    if (!q) { await send(S.help); return; }
+    if (await tgLimited(env, chatId)) { await send(S.limited); return; }
+    var histRaw = await kvGet(env.DIGIT_DESTINY_KV, 'tgchat:' + chatId);
+    var hist = [];
+    try { hist = histRaw ? JSON.parse(histRaw) : []; } catch (e) { hist = []; }
+    hist.push({ role: 'user', content: q });
+    hist = hist.slice(-10);
+    var reply = await callAIChat(env, chatSystemPrompt(lang, buildChatFacts(birth, q)), hist);
+    if (!reply) { await send(S.aiDown); return; }
+    reply = stripMarkdown(reply).slice(0, 3500);
+    hist.push({ role: 'assistant', content: reply });
+    await kvSet(env.DIGIT_DESTINY_KV, 'tgchat:' + chatId, JSON.stringify(hist.slice(-10)), 3600);
+    await send(reply);
   }
 }
 
@@ -1344,9 +1652,9 @@ async function getTelegramSub(chatId, env) {
   catch (e) { return null; }
 }
 
-async function getDailyText(number, env) {
+async function getDailyText(number, env, lang) {
   var today = getTodayUTC();
-  var cacheKey = 'v2:daily:en:' + number + ':' + today;
+  var cacheKey = 'v2:daily:' + (lang === 'id' ? 'id' : 'en') + ':' + number + ':' + today;
   var cached = await kvGet(env.DIGIT_DESTINY_KV, cacheKey);
   if (cached) return cached;
   return FALLBACKS.daily[number] || 'Today carries energy for reflection and intention.';
@@ -1399,9 +1707,11 @@ async function runDailyCron(env) {
     catch (e) { continue; }
     if (!sub.active) continue;
 
-    var dailyText = await getDailyText(sub.number, env);
+    if (!sub.number) continue;
+    var dailyText = await getDailyText(sub.number, env, sub.lang);
     await sendTelegram(env, sub.chat_id,
-      'Life Path ' + sub.number + ' · ' + today + '\n\n' + dailyText);
+      (sub.lang === 'id' ? 'Jalur Hidup ' : 'Life Path ') + sub.number + ' · ' + today + '\n\n' + dailyText +
+      (sub.lang === 'id' ? '\n\n/today untuk hari Jawa hari ini · /help' : '\n\n/today for today\'s Javanese day · /help'));
   }
 }
 
