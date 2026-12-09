@@ -235,6 +235,14 @@ var WEEKDAY_NEPTU = {
 
 var PASARAN_ORDER = ['Legi', 'Pahing', 'Pon', 'Wage', 'Kliwon'];
 
+// Javanese day names, used in weton prompts (the traditional form, e.g. "Senin Legi").
+var WEEKDAY_JAVA = { Sunday: 'Minggu', Monday: 'Senin', Tuesday: 'Selasa', Wednesday: 'Rabu', Thursday: 'Kamis', Friday: 'Jumat', Saturday: 'Sabtu' };
+
+// v3: weton character readings no longer mention wuku. The cache is keyed per
+// weton (35), but wuku is a 210-day cycle, so v2 texts stated the first
+// requester's wuku to everyone sharing that weton.
+var WETON_READING_PREFIX = 'v3:weton:reading:';
+
 var PASARAN_NEPTU = { Legi: 5, Pahing: 9, Pon: 7, Wage: 4, Kliwon: 8 };
 
 var PASARAN_EPOCH_JDN = gregorianToJDN(1633, 7, 8); // Jumat Legi, index 0 = Legi — VERIFIED, see comment block above
@@ -552,10 +560,12 @@ function buildWetonPrompt(type, data, lang) {
 
   var user = '';
 
+  var wParts = String(data.weton_name || '').split(' ');
+  var javaName = (WEEKDAY_JAVA[wParts[0]] || wParts[0]) + ' ' + (wParts[1] || '');
   if (type === 'weton_character') {
     user = isID
-      ? 'Tulis bacaan karakter untuk seseorang dengan weton ' + data.weton_name + ' (neptu ' + data.neptu + ', wuku ' + data.wuku + '). Satu paragraf mengalir, 100-130 kata Bahasa Indonesia. Tanpa judul atau label, hanya prosa reflektif budaya, bukan ramalan pasti.'
-      : 'Write a character reading for someone with weton ' + data.weton_name + ' (neptu ' + data.neptu + ', wuku ' + data.wuku + '). One flowing paragraph, 100-130 words. No titles or labels — reflective cultural prose, not a fixed prediction.';
+      ? 'Tulis bacaan karakter untuk seseorang dengan weton ' + javaName + ' (neptu ' + data.neptu + '). Satu paragraf mengalir, 100-130 kata Bahasa Indonesia. Jangan menyebut wuku. Tanpa judul atau label, hanya prosa reflektif budaya, bukan ramalan pasti.'
+      : 'Write a character reading for someone with weton ' + javaName + ' (' + data.weton_name + ', neptu ' + data.neptu + '). One flowing paragraph, 100-130 words. Do not mention wuku. No titles or labels — reflective cultural prose, not a fixed prediction.';
   } else if (type === 'weton_compat') {
     user = isID
       ? 'Tulis bacaan hubungan untuk pasangan dengan kategori jodoh "' + data.category + '", yang bermakna: ' + data.meaning + ' Satu paragraf mengalir, 100-130 kata Bahasa Indonesia. Perluas makna ini saja, jangan menambahkan aturan baru.'
@@ -1104,7 +1114,7 @@ async function processTelegramMessage(chatId, text, env) {
     }
 
     var wetonCalc = calculateWeton(wetonDateArg);
-    var wetonCacheKey = 'v2:weton:reading:en:' + wetonCalc.weton_name;
+    var wetonCacheKey = WETON_READING_PREFIX + 'en:' + wetonCalc.weton_name;
     var wetonText = await kvGet(env.DIGIT_DESTINY_KV, wetonCacheKey);
     if (!wetonText) wetonText = getWetonCharacterFallback(wetonCalc.neptu);
 
@@ -1267,7 +1277,7 @@ async function handleWarm(req, env) {
       var swlang = swlangs[swli];
       for (var swi = 0; swi < WEEKDAY_NAMES.length; swi++) {
         for (var swpi = 0; swpi < PASARAN_ORDER.length; swpi++) {
-          var swkey = 'v2:weton:reading:' + swlang + ':' + WEEKDAY_NAMES[swi] + ' ' + PASARAN_ORDER[swpi];
+          var swkey = WETON_READING_PREFIX + swlang + ':' + WEEKDAY_NAMES[swi] + ' ' + PASARAN_ORDER[swpi];
           var swv = await kvGet(env.DIGIT_DESTINY_KV, swkey);
           results.push({ key: swkey, cached: !!swv });
         }
@@ -1376,7 +1386,7 @@ async function handleWarm(req, env) {
       for (var wdi = 0; wdi < WEEKDAY_NAMES.length; wdi++) {
         for (var wpi = 0; wpi < PASARAN_ORDER.length; wpi++) {
           var wetonName = WEEKDAY_NAMES[wdi] + ' ' + PASARAN_ORDER[wpi];
-          var wetonKey = 'v2:weton:reading:' + wlang2 + ':' + wetonName;
+          var wetonKey = WETON_READING_PREFIX + wlang2 + ':' + wetonName;
           if (!wetonForce) {
             var wetonCached = await kvGet(env.DIGIT_DESTINY_KV, wetonKey);
             if (wetonCached) {
@@ -1573,7 +1583,7 @@ async function handleWetonReading(req, env) {
   var effectiveDate = resolveJavaneseDate(body.birth_date, body.birth_time, body.lat, body.lon);
   var weton = calculateWeton(effectiveDate);
 
-  var cacheKey = 'v2:weton:reading:' + lang + ':' + weton.weton_name;
+  var cacheKey = WETON_READING_PREFIX + lang + ':' + weton.weton_name;
   var cached = await kvGet(env.DIGIT_DESTINY_KV, cacheKey);
   if (cached) {
     return jsonResponse({ weton: weton, text: cached, fallback: false, cached: true });
