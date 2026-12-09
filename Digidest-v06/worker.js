@@ -583,10 +583,13 @@ function getMaghribUTC(dateStr, lat, lon) {
   return new Date((sunsetJulian - 2440587.5) * 86400000);
 }
 
-// Shifts the effective Javanese calendar date back one day when the supplied
-// wall-clock time (assumed Asia/Jakarta, WIB/UTC+7) falls before that
-// Gregorian date's Maghrib — the traditional day-change boundary, per the
-// user's confirmed real-sunset-calculation decision (PRD Section 6 risk item 7).
+// The Javanese day begins at Maghrib (sunset): Thursday evening after sunset
+// is "malam Jumat", i.e. already Friday. So a wall-clock time (assumed
+// Asia/Jakarta, WIB/UTC+7) at or after that date's Maghrib moves the effective
+// date FORWARD one day; earlier times keep the Gregorian date. Uses the real
+// sunset calculation (PRD Section 6 risk item 7).
+// Fixed 2026-12-09: this previously shifted pre-Maghrib times BACK a day, which
+// gave daytime births the previous day's weton and left evening births unshifted.
 function resolveJavaneseDate(dateStr, timeStr, lat, lon) {
   if (!timeStr) return dateStr;
   var tp = timeStr.split(':');
@@ -602,9 +605,8 @@ function resolveJavaneseDate(dateStr, timeStr, lat, lon) {
   var maghrib = getMaghribUTC(dateStr, lat, lon);
   var eventUTC = new Date(Date.UTC(y, m - 1, d, hh - 7, mm));
 
-  if (eventUTC < maghrib) {
-    var prevDay = new Date(Date.UTC(y, m - 1, d - 1));
-    return formatDateUTC(prevDay);
+  if (eventUTC >= maghrib) {
+    return formatDateUTC(new Date(Date.UTC(y, m - 1, d + 1)));
   }
   return dateStr;
 }

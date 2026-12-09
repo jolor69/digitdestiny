@@ -44,6 +44,15 @@
     footer { margin-top: 60px; padding-top: 24px; border-top: 1px solid var(--vellum-ghost); font-family: var(--font-mono); font-size: 0.8rem; color: var(--vellum-dim); }
     footer a { color: var(--bronze); }
     footer a.bmc-link { color: var(--temple); }
+    .ntable { border-collapse: collapse; margin: 10px 0 18px; font-family: var(--font-mono); font-size: 0.85rem; }
+    .ntable th, .ntable td { border: 1px solid var(--bronze-dim); padding: 6px 10px; text-align: center; color: var(--vellum); }
+    .ntable th { color: var(--temple); font-weight: normal; background: rgba(156,122,60,0.08); }
+    .ntable-wrap { overflow-x: auto; }
+    .example { border-left: 2px solid var(--bronze); padding: 2px 0 2px 18px; margin: 18px 0 22px; }
+    .example h3 { margin-top: 0; color: var(--temple); }
+    .example p { margin-bottom: 6px; }
+    .calc { font-family: var(--font-mono); font-size: 0.88rem; color: var(--vellum); background: rgba(156,122,60,0.06); padding: 8px 12px; border-radius: 3px; display: block; margin: 6px 0 8px; line-height: 1.7; }
+    .result-good { color: var(--temple); } .result-bad { color: var(--ember); }
     html[data-lang="en"] [data-lang-text="id"] { display: none; }
     html[data-lang="id"] [data-lang-text="en"] { display: none; }
   </style>
@@ -61,15 +70,15 @@
     <div class="page-eyebrow"><span data-lang-text="en">Instruction Manual</span><span data-lang-text="id">Panduan Penggunaan</span></div>
     <h1><span data-lang-text="en">Reading Your Weton / Primbon Jawa</span><span data-lang-text="id">Membaca Weton / Primbon Jawamu</span></h1>
     <p class="lead">
-      <span data-lang-text="en">Your weton, neptu, and wuku come from a fixed calendrical calculation — no AI involved in the numbers or names themselves. This guide covers accurate input (including the Maghrib boundary) and how to interpret jodoh and petungan results.</span>
-      <span data-lang-text="id">Weton, neptu, dan wukumu berasal dari perhitungan kalender tetap — tanpa AI dalam angka atau nama itu sendiri. Panduan ini membahas cara memasukkan data yang akurat (termasuk batas Maghrib) dan cara menafsirkan hasil jodoh dan petungan.</span>
+      <span data-lang-text="en">Your weton, neptu, and wuku come from a fixed calendrical calculation — no AI involved in the numbers or names themselves. This guide covers accurate input (including the Maghrib boundary), how to interpret jodoh and petungan results, and worked examples you can check by hand.</span>
+      <span data-lang-text="id">Weton, neptu, dan wukumu berasal dari perhitungan kalender tetap — tanpa AI dalam angka atau nama itu sendiri. Panduan ini membahas cara memasukkan data yang akurat (termasuk batas Maghrib), cara menafsirkan hasil jodoh dan petungan, serta contoh perhitungan yang bisa kamu periksa sendiri.</span>
     </p>
 
     <div class="box">
       <h2><span data-lang-text="en">Do's</span><span data-lang-text="id">Yang Boleh</span></h2>
       <ul>
         <li><span data-lang-text="en">Use your exact birth date — the pasaran (5-day market cycle) position depends on the precise date.</span><span data-lang-text="id">Gunakan tanggal lahir yang tepat — posisi pasaran (siklus pasar 5 hari) bergantung pada tanggal yang presisi.</span></li>
-        <li><span data-lang-text="en">If you know your birth time and it was close to sunset, enter it — the traditional Javanese day changes at Maghrib, not midnight, and your weton may shift a day earlier as a result.</span><span data-lang-text="id">Jika kamu tahu jam lahirmu dan itu dekat waktu matahari terbenam, masukkan — hari Jawa tradisional berganti saat Maghrib, bukan tengah malam, sehingga wetonmu bisa bergeser satu hari lebih awal.</span></li>
+        <li><span data-lang-text="en">If you were born in the evening, enter your birth time — the Javanese day changes at Maghrib (sunset), not midnight, so a birth after sunset counts as the next day's weton.</span><span data-lang-text="id">Jika kamu lahir pada sore atau malam hari, masukkan jam lahirmu — hari Jawa berganti saat Maghrib (matahari terbenam), bukan tengah malam, sehingga kelahiran setelah matahari terbenam dihitung sebagai weton hari berikutnya.</span></li>
         <li><span data-lang-text="en">Read jodoh compatibility as one traditional lens among many you might consider about a relationship, not the deciding factor.</span><span data-lang-text="id">Baca kecocokan jodoh sebagai satu lensa tradisional di antara banyak pertimbangan hubungan, bukan faktor penentu.</span></li>
         <li><span data-lang-text="en">Treat petungan good-day guidance as one traditional input alongside practical planning (venue availability, budgets, guest schedules).</span><span data-lang-text="id">Anggap panduan hari baik petungan sebagai satu masukan tradisional di samping perencanaan praktis (ketersediaan tempat, anggaran, jadwal tamu).</span></li>
       </ul>
@@ -101,12 +110,70 @@
       <li><span data-lang-text="en"><strong>Wedding month</strong>: Suro, Mulud, Poso and Apit (Dulkaidah) are traditionally avoided. Javanese months are approximated from the Hijri calendar and can be a day or two off at the start of a month.</span><span data-lang-text="id"><strong>Bulan pernikahan</strong>: Suro, Mulud, Poso, dan Apit (Dulkaidah) secara tradisional dihindari. Bulan Jawa diperkirakan dari kalender Hijriah dan bisa meleset satu-dua hari di awal bulan.</span></li>
     </ul>
     <p><span data-lang-text="en">The other four (wedding, moving house, starting a business, travel — marked "general practice") match a fixed pasaran list that is not attributable to any single text. The app's month calendar shows every day of a month for the event type you choose; tap a day for its reading. Today's Javanese day is on the <a href="/today">Today</a> page.</span><span data-lang-text="id">Empat lainnya (pernikahan, pindah rumah, membuka usaha, perjalanan — bertanda "kebiasaan umum") mencocokkan daftar pasaran tetap yang tidak dapat dikaitkan dengan satu kitab. Kalender bulanan di aplikasi menampilkan setiap hari dalam sebulan untuk jenis acara yang kamu pilih; ketuk tanggal untuk bacaannya. Hari Jawa hari ini ada di halaman <a href="/today">Hari Ini</a>.</span></p>
-    <p class="source-note"><span data-lang-text="en">Petungan guidance currently reflects general traditional practice and has not yet been verified against a single primary text (research into Primbon Betaljemur Adammakna found its actual method is a neptu-based calculation, not a fixed good/avoid-day list) — treat it as a cultural reflection to weigh alongside your own planning, not an authoritative rule.</span><span data-lang-text="id">Panduan petungan saat ini mencerminkan kebiasaan tradisional secara umum dan belum diverifikasi terhadap satu sumber utama tertentu (penelusuran pada Primbon Betaljemur Adammakna menemukan bahwa metode sebenarnya adalah perhitungan berbasis neptu, bukan daftar hari baik/buruk yang tetap) — anggap ini sebagai refleksi budaya untuk dipertimbangkan bersama perencanaanmu sendiri, bukan aturan otoritatif.</span></p>
+    <p class="source-note"><span data-lang-text="en">The three formulas come from popular Indonesian articles that cite Primbon Betaljemur Adammakna; each was checked against the article's own worked example, but not against the printed book. The four "general practice" rules are not attributable to any single text. Treat all petungan as a cultural reflection to weigh alongside your own planning, not an authoritative rule.</span><span data-lang-text="id">Tiga rumus tersebut berasal dari artikel populer berbahasa Indonesia yang mengutip Primbon Betaljemur Adammakna; masing-masing sudah dicocokkan dengan contoh perhitungan dari artikelnya, tetapi belum dengan kitab cetaknya. Empat aturan "kebiasaan umum" tidak dapat dikaitkan dengan satu kitab mana pun. Anggap semua petungan sebagai refleksi budaya untuk dipertimbangkan bersama perencanaanmu sendiri, bukan aturan otoritatif.</span></p>
+
+    <h2><span data-lang-text="en">Worked examples</span><span data-lang-text="id">Contoh perhitungan</span></h2>
+    <p><span data-lang-text="en">Every number below is what the app itself calculates, so you can follow along and check your own results. Start with the two neptu tables.</span><span data-lang-text="id">Setiap angka di bawah ini adalah hasil perhitungan aplikasi itu sendiri, jadi kamu bisa mengikuti dan memeriksa hasilmu sendiri. Mulailah dari dua tabel neptu.</span></p>
+
+    <div class="ntable-wrap">
+      <table class="ntable">
+        <tr><th><span data-lang-text="en">Day</span><span data-lang-text="id">Hari</span></th><th>Minggu</th><th>Senin</th><th>Selasa</th><th>Rabu</th><th>Kamis</th><th>Jumat</th><th>Sabtu</th></tr>
+        <tr><th>Neptu</th><td>5</td><td>4</td><td>3</td><td>7</td><td>8</td><td>6</td><td>9</td></tr>
+      </table>
+      <table class="ntable">
+        <tr><th>Pasaran</th><th>Legi</th><th>Pahing</th><th>Pon</th><th>Wage</th><th>Kliwon</th></tr>
+        <tr><th>Neptu</th><td>5</td><td>9</td><td>7</td><td>4</td><td>8</td></tr>
+      </table>
+    </div>
+
+    <div class="example">
+      <h3><span data-lang-text="en">1. Finding a weton and its neptu</span><span data-lang-text="id">1. Mencari weton dan neptunya</span></h3>
+      <p><span data-lang-text="en">17 August 1945 fell on a Friday (Jumat) with pasaran Legi, so the weton is Jumat Legi.</span><span data-lang-text="id">17 Agustus 1945 jatuh pada hari Jumat dengan pasaran Legi, jadi wetonnya Jumat Legi.</span></p>
+      <span class="calc">Jumat (6) + Legi (5) = neptu 11</span>
+      <p><span data-lang-text="en">The pasaran repeats every 5 days and the weekday every 7, so the same weton returns every 35 days.</span><span data-lang-text="id">Pasaran berulang setiap 5 hari dan hari setiap 7 hari, sehingga weton yang sama kembali setiap 35 hari.</span></p>
+    </div>
+
+    <div class="example">
+      <h3><span data-lang-text="en">2. Born in the evening (the Maghrib boundary)</span><span data-lang-text="id">2. Lahir pada malam hari (batas Maghrib)</span></h3>
+      <p><span data-lang-text="en">15 March 1990 is a Thursday (Kamis) Pahing. In Jakarta the sun set at about 18:07 that day.</span><span data-lang-text="id">15 Maret 1990 adalah Kamis Pahing. Di Jakarta matahari terbenam sekitar pukul 18.07 hari itu.</span></p>
+      <span class="calc"><span data-lang-text="en">Born 17:30 (before sunset) → Kamis Pahing, neptu 8 + 9 = 17<br>Born 18:30 (after sunset) → Jumat Pon, neptu 6 + 7 = 13</span><span data-lang-text="id">Lahir 17.30 (sebelum Maghrib) → Kamis Pahing, neptu 8 + 9 = 17<br>Lahir 18.30 (setelah Maghrib) → Jumat Pon, neptu 6 + 7 = 13</span></span>
+      <p><span data-lang-text="en">After sunset it is already the next Javanese day (Thursday night is "malam Jumat"), so the weton moves forward one day. If you don't enter a birth time, the app uses the calendar date.</span><span data-lang-text="id">Setelah matahari terbenam, hari Jawa sudah berganti (Kamis malam adalah "malam Jumat"), sehingga weton maju satu hari. Jika kamu tidak memasukkan jam lahir, aplikasi memakai tanggal kalender.</span></p>
+    </div>
+
+    <div class="example">
+      <h3><span data-lang-text="en">3. Jodoh between two people</span><span data-lang-text="id">3. Jodoh antara dua orang</span></h3>
+      <p><span data-lang-text="en">Add both neptu and divide by 8. The remainder picks the category: 1 Pegat, 2 Ratu, 3 Jodoh, 4 Topo, 5 Tinari, 6 Padu, 7 Sujanan, 0 Pesthi.</span><span data-lang-text="id">Jumlahkan kedua neptu lalu bagi 8. Sisanya menentukan kategori: 1 Pegat, 2 Ratu, 3 Jodoh, 4 Topo, 5 Tinari, 6 Padu, 7 Sujanan, 0 Pesthi.</span></p>
+      <span class="calc">Kamis Pahing (17) + Sabtu Wage (13) = 30<br>30 ÷ 8 = 3, <span data-lang-text="en">remainder</span><span data-lang-text="id">sisa</span> 6 → <span class="result-bad">Padu</span></span>
+      <p><span data-lang-text="en">Padu is traditionally read as a pairing prone to quarrels. That is a cue to handle disagreements deliberately, not a prediction that the relationship will fail.</span><span data-lang-text="id">Padu secara tradisional dibaca sebagai pasangan yang mudah bertengkar. Itu isyarat untuk menangani perbedaan dengan sadar, bukan ramalan bahwa hubungan akan gagal.</span></p>
+    </div>
+
+    <div class="example">
+      <h3><span data-lang-text="en">4. Starting to build a house</span><span data-lang-text="id">4. Mulai membangun rumah</span></h3>
+      <p><span data-lang-text="en">Only the chosen day matters. Divide its neptu by 4.</span><span data-lang-text="id">Hanya hari yang dipilih yang dihitung. Bagi neptunya dengan 4.</span></p>
+      <span class="calc"><span data-lang-text="en">Mon 4 Jan 2027</span><span data-lang-text="id">Senin 4 Jan 2027</span> = Senin Legi: 4 + 5 = 9 → 9 ÷ 4 <span data-lang-text="en">remainder</span><span data-lang-text="id">sisa</span> 1 → <span class="result-good">Guru</span><br><span data-lang-text="en">Mon 11 Jan 2027</span><span data-lang-text="id">Senin 11 Jan 2027</span> = Senin Pon: 4 + 7 = 11 → 11 ÷ 4 <span data-lang-text="en">remainder</span><span data-lang-text="id">sisa</span> 3 → <span class="result-bad">Rogoh</span></span>
+      <p><span data-lang-text="en">Two Mondays a week apart give opposite results, because the pasaran changes.</span><span data-lang-text="id">Dua hari Senin yang berjarak seminggu memberi hasil berlawanan, karena pasarannya berbeda.</span></p>
+    </div>
+
+    <div class="example">
+      <h3><span data-lang-text="en">5. Moving house (Pancasuda)</span><span data-lang-text="id">5. Pindah rumah (Pancasuda)</span></h3>
+      <p><span data-lang-text="en">Add your birth neptu to the moving day's neptu, then divide by 5. Using the person born on Kamis Pahing (neptu 17):</span><span data-lang-text="id">Tambahkan neptu kelahiranmu dengan neptu hari pindahan, lalu bagi 5. Contoh untuk orang yang lahir Kamis Pahing (neptu 17):</span></p>
+      <span class="calc">17 + Senin Legi (9) = 26 → 26 ÷ 5 <span data-lang-text="en">remainder</span><span data-lang-text="id">sisa</span> 1 → <span class="result-good">Sri</span><br>17 + Senin Pon (11) = 28 → <span data-lang-text="en">remainder</span><span data-lang-text="id">sisa</span> 3 → <span class="result-good">Gedhong</span><br>17 + Jumat Pon (13) = 30 → <span data-lang-text="en">remainder</span><span data-lang-text="id">sisa</span> 0 → <span class="result-bad">Pati</span><br>17 + Selasa Pahing (12) = 29 → <span data-lang-text="en">remainder</span><span data-lang-text="id">sisa</span> 4 → <span class="result-bad">Lara</span></span>
+      <p><span data-lang-text="en">Because your own neptu is part of the sum, two people can get different results for the same day. Traditionally a couple adds both spouses' neptu; the app uses one birth date, yours.</span><span data-lang-text="id">Karena neptumu sendiri ikut dijumlahkan, dua orang bisa mendapat hasil berbeda untuk hari yang sama. Secara tradisional pasangan suami-istri menjumlahkan neptu keduanya; aplikasi memakai satu tanggal lahir, yaitu milikmu.</span></p>
+    </div>
+
+    <div class="example">
+      <h3><span data-lang-text="en">6. Choosing a wedding month</span><span data-lang-text="id">6. Memilih bulan pernikahan</span></h3>
+      <p><span data-lang-text="en">This rule looks at the Javanese month, not the day.</span><span data-lang-text="id">Aturan ini melihat bulan Jawa, bukan harinya.</span></p>
+      <span class="calc">15 Feb 2027 → <span data-lang-text="en">month</span><span data-lang-text="id">bulan</span> Poso → <span class="result-bad"><span data-lang-text="en">traditionally avoided</span><span data-lang-text="id">secara tradisional dihindari</span></span><br>15 Mar 2027 → <span data-lang-text="en">month</span><span data-lang-text="id">bulan</span> Syawal → <span class="result-good"><span data-lang-text="en">not an avoided month</span><span data-lang-text="id">bukan bulan yang dihindari</span></span></span>
+      <p><span data-lang-text="en">The avoided months are Suro, Mulud, Poso and Apit. Near the start of a month, check with a local Javanese calendar, since the app's month can be a day or two off.</span><span data-lang-text="id">Bulan yang dihindari adalah Suro, Mulud, Poso, dan Apit. Di sekitar awal bulan, cocokkan dengan kalender Jawa setempat, karena bulan di aplikasi bisa meleset satu-dua hari.</span></p>
+    </div>
+
+    <p><span data-lang-text="en">To try these yourself: reveal your number on the <a href="/">home page</a>, open the Weton tab, and pick an event type. The month calendar highlights the favorable days and tapping a day shows the same arithmetic.</span><span data-lang-text="id">Untuk mencobanya sendiri: ungkap angkamu di <a href="/">halaman utama</a>, buka tab Weton, lalu pilih jenis acara. Kalender bulanan menandai hari-hari yang baik, dan mengetuk sebuah tanggal menampilkan perhitungan yang sama.</span></p>
 
     <h2><span data-lang-text="en">The AI's role here</span><span data-lang-text="id">Peran AI di sini</span></h2>
     <p>
-      <span data-lang-text="en">Your weton, neptu, wuku, jodoh category, and petungan match are never AI-generated — all fixed calculation or rule matching. Only the explanatory prose around each result is AI-written, constrained to elaborate on the fixed reference meaning rather than invent new claims. See the full breakdown on the </span><a href="/technology.html">How It Works</a><span data-lang-text="en"> page.</span>
-      <span data-lang-text="id">Weton, neptu, wuku, kategori jodoh, dan hasil petunganmu tidak pernah dihasilkan AI — semuanya perhitungan atau pencocokan aturan tetap. Hanya prosa penjelas di sekitar setiap hasil yang ditulis AI, dibatasi untuk menjelaskan makna referensi tetap, bukan mengarang klaim baru. Lihat rincian lengkap di halaman </span><a href="/technology.html">Cara Kerja</a><span data-lang-text="id">.</span>
+      <span data-lang-text="en">Your weton, neptu, wuku, jodoh category, and petungan match are never AI-generated — all fixed calculation or rule matching. Only the explanatory prose around each result is AI-written, constrained to elaborate on the fixed reference meaning rather than invent new claims. See the full breakdown on the <a href="/technology.html">How It Works</a></span><span data-lang-text="en"> page.</span>
+      <span data-lang-text="id">Weton, neptu, wuku, kategori jodoh, dan hasil petunganmu tidak pernah dihasilkan AI — semuanya perhitungan atau pencocokan aturan tetap. Hanya prosa penjelas di sekitar setiap hasil yang ditulis AI, dibatasi untuk menjelaskan makna referensi tetap, bukan mengarang klaim baru. Lihat rincian lengkap di halaman <a href="/technology.html">Cara Kerja</a></span><span data-lang-text="id">.</span>
     </p>
 
     <footer>
