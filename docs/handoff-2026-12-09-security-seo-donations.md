@@ -1,0 +1,44 @@
+## Handoff: Digit Destiny — security hardening, SEO pages, Mayar/Trakteer (2026-12-09)
+
+**Completed (all pushed to `main` and deployed by GitHub Actions):**
+- `4411d84` API hardening
+  - `/api/warm` fails closed if `DIGDEST_ADMIN_SECRET` is unset; accepts `Authorization: Bearer <secret>` (legacy `?secret=` still works); constant-time compare.
+  - `AI_RATE_LIMITER` binding (wrangler.toml, 10 uncached AI calls / 60 s per IP). Over the limit → the handler's normal fallback text, no OpenRouter call. Cache hits never limited.
+  - `/api/synthesis` `zodiac_key` whitelisted to the 60 `<Element> <Animal>` combos (was free text → unbounded paid calls + prompt injection).
+  - Stripe checkout capped $1–$500 (server + support page).
+  - PayPal `/api/donate/paypal/log` verifies the order with PayPal Orders API (OAuth client credentials), logs only `COMPLETED`, stores PayPal's amount, idempotent per order.
+  - `kvSet` catch block referenced undefined `env` — fixed.
+- `9bf953c`, `032d079`, `dc4b6bc`, `fd6e78e` SEO
+  - `scripts/build-seo-pages.mjs` generates 88 static pages + `sitemap.xml` (94 URLs, hreflang alternates) + `robots.txt` into `Digidest-v06/Upload/`. Content snapshot: `scripts/seo-content.json`.
+  - URLs: `/life-path/1-9`, `/id/jalur-hidup/1-9`, `/weton/<hari>-<pasaran>`, `/id/weton/<hari>-<pasaran>` (slug uses Javanese day, e.g. `senin-legi`).
+  - Each page: canonical, hreflang, OG, Article + Breadcrumb JSON-LD, internal links. Numerology guide links to all 9 Life Path pages.
+  - Weton wuku bug fixed: readings were cached per weton (35) but the prompt included the first requester's wuku (210-day cycle). Prompt no longer mentions wuku, uses Javanese name; cache bumped to `v3:weton:reading:` (`WETON_READING_PREFIX`). All 70 regenerated and checked (no wuku, correct names).
+- `38643da` Donations
+  - Mayar (IDR, QRIS / e-wallet / VA): `POST /api/donate/mayar/checkout` (Rp10.000–Rp5.000.000, email required) and `GET /api/donate/mayar/status?id=dd…` (re-reads the transaction from Mayar: paid + same tx + echoed orderId). No webhook — the Mayar webhook is account-wide and points at Telusur (Telusur ignores foreign orders). Same Mayar account as Telusur.
+  - Trakteer `https://trakteer.id/neulab`: card on support page + footer link on every page (incl. generated SEO pages).
+- `8b2df99` `/api/warm?n=weton` processes at most `&batch=` AI calls (default 8, max 20) and returns `remaining`.
+
+**Status:**
+- Site: https://digitdestiny.neulab.xyz (Pages project `digit-destiny-v06`)
+- API: https://digit-destiny-api.neuralstocks-dev.workers.dev (Worker `digit-destiny-api`)
+- Cloudflare account: **neuralstocks.dev** (`neuralstocks.dev@gmail.com`, `97fddbb5e146dc6d2296115140ea68ef`) — added to `~/.claude/CLAUDE.md` account map.
+- Worker secrets set: ADMIN_SECRET (rotated 2026-12-09), MAYAR_API_KEY, OPENROUTER_API_KEY, PAYPAL_CLIENT_ID, PAYPAL_CLIENT_SECRET (Live), STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, TELEGRAM_BOT_TOKEN, TELEGRAM_WEBHOOK_SECRET (all `DIGDEST_` prefixed).
+- Verified live: admin 403 without auth; bad zodiac rejected; Stripe cap; PayPal verification returns `PAYPAL_ORDER_NOT_FOUND` for a fake order (credentials valid, Live); Mayar checkout opens a real `neulab.myr.id` invoice (Rp10.000 test invoice left unpaid, expires 2026-12-10); Trakteer link; Life Path and weton pages render (Chrome).
+- Search Console (neulab.xyz Domain property): sitemap `https://digitdestiny.neulab.xyz/sitemap.xml` submitted 2026-12-09. Shows "Couldn't fetch" with no "Last read" — pending, not an error (URL Inspection live test: "URL is available to Google"; PageSpeed SEO 100). Indexing requested for `/`, `/life-path/7`, `/weton/senin-legi`, `/id/weton/senin-legi`, `/id/jalur-hidup/7`.
+
+**Next steps:**
+1. [MANUAL] Ask Mayar admin (WhatsApp in Telusur handoff) to change invoice business name "Neural Melodies" → "Neulab".
+2. [MANUAL, optional] One real Rp10.000 QRIS donation to confirm the paid path; support page should show "Pembayaran diterima" and KV `donation:mayar:<id>` should flip to `paid`.
+3. [MANUAL, ~2026-12-16] Search Console: sitemap status should be Success (~94 discovered); check Indexing → Pages. If a sitemap shows a "Last read" date but still "Couldn't fetch", investigate (would affect all neulab.xyz sitemaps).
+4. [MANUAL, ~2027-12-04] Mayar API key renewal — update `DIGDEST_MAYAR_API_KEY` here as well as in Telusur.
+5. [NEXT SESSION] Telegram webhook still fails open if `DIGDEST_TELEGRAM_WEBHOOK_SECRET` is unset (`worker.js` handleTelegramWebhook). The secret is now set in production, so it is safe to make it fail closed like `isAdmin()`.
+6. [NEXT SESSION] Remaining ideas from the review: dynamic per-result OG share images, web push/email daily insight, saved profiles in localStorage, more petungan event types + good-day calendar, Cloudflare Web Analytics, split `index.html` CSS/JS, single cache-version constant for all `v2:` keys, accessibility (PageSpeed a11y 85 on SEO pages).
+7. [NEXT SESSION, optional] Guard against AI-invented weton names: reject/regenerate readings that don't contain the expected Javanese or English weton name (two slipped through: "Wetonday Legi", "Kamariah Pahing").
+8. [NOTE] PayPal "Monthly" toggle only creates one-time orders (no PayPal subscription); logs record `interval: null`.
+
+**Context for next session:**
+- Files: `Digidest-v06/worker.js` (single-file Worker, router at the bottom), `Digidest-v06/wrangler.toml`, `Digidest-v06/Upload/` (static site; `index.html` is the app), `scripts/build-seo-pages.mjs`.
+- Deploy = push to `main` (`.github/workflows/deploy-worker.yml`, `deploy-pages.yml`). Default local wrangler login is ai.neulab.inc, which cannot touch this account; use the dashboard or `XDG_CONFIG_HOME=~/.wrangler-neuralstocks npx wrangler login` with neuralstocks.dev.
+- Regenerate SEO pages: `node scripts/build-seo-pages.mjs --refresh` (pulls cached readings from the live API; skips weton pages if any reading mentions wuku). Without `--refresh` it rebuilds from `scripts/seo-content.json`.
+- Admin warm: `curl -H "Authorization: Bearer $SECRET" "https://digit-destiny-api.neuralstocks-dev.workers.dev/api/warm?n=weton"` (repeat until `remaining` is 0). Uncached readings can also be generated through the public endpoints, paced under the rate limit.
+- Cache keys: readings `v2:reading:`, daily `v2:daily:`, synthesis `v2:synthesis:`, weton `v3:weton:reading:`, jodoh `v2:weton:compat:`; donations `donation:{stripe,paypal,mayar}:`.
