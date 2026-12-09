@@ -42,3 +42,17 @@
 - Regenerate SEO pages: `node scripts/build-seo-pages.mjs --refresh` (pulls cached readings from the live API; skips weton pages if any reading mentions wuku). Without `--refresh` it rebuilds from `scripts/seo-content.json`.
 - Admin warm: `curl -H "Authorization: Bearer $SECRET" "https://digit-destiny-api.neuralstocks-dev.workers.dev/api/warm?n=weton"` (repeat until `remaining` is 0). Uncached readings can also be generated through the public endpoints, paced under the rate limit.
 - Cache keys: readings `v2:reading:`, daily `v2:daily:`, synthesis `v2:synthesis:`, weton `v3:weton:reading:`, jodoh `v2:weton:compat:`; donations `donation:{stripe,paypal,mayar}:`.
+
+---
+
+## Follow-up session (2026-12-09, later)
+
+All pushed to `main` and deployed:
+- `f5a7f11` Telegram webhook fails closed if `DIGDEST_TELEGRAM_WEBHOOK_SECRET` is unset; constant-time compare. Verified live: 403 without/with wrong header.
+- `58b1ac4` `validateWetonReading()` in worker.js: weton readings are rejected before caching if they mention wuku or if any `<word> <pasaran>` pair names the wrong day/pasaran or an invented capitalised name. Used in `/api/weton/reading` and `/api/warm?n=weton` (status `rejected_or_failed`). Tested: 0 false positives on all 70 cached readings.
+- `c1ab110` Accessibility: contrast fixes (footer, notes, inline links, app banners) + guide box headings h3→h2. Lighthouse a11y 100 on app, guides, support, technology, SEO pages.
+- `f8cfbc6` Cloudflare Web Analytics (account neuralstocks.dev, site `digitdestiny.neulab.xyz`, manual JS snippet since the zone is in ai.neulab.inc). Beacon on every page incl. generated SEO pages. Dashboard: Analytics → Web analytics.
+- `ae54643` index.html split: inline CSS → `Upload/app.css`, inline JS → `Upload/app.js` (classic script, still global functions).
+- `247628a` Share image card: 1080×1350 PNG drawn on canvas (number, archetype, zodiac, weton if computed, first sentence, URL). "Share" sends the image via Web Share where supported (pre-rendered for Safari), else text; new "Save Image" button downloads it.
+
+Remaining ideas: daily insight on the web (push/email), more petungan event types + good-day calendar, single cache-version constant for `v2:` keys. (Saved profiles already exist.)
