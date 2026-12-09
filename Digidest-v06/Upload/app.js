@@ -497,7 +497,8 @@ function fetchSynthesis() {
   var isID = lang === 'id';
   var animalDisplay  = isID ? (ZODIAC_ANIMAL_NAMES_ID[zp.animal] || zp.animal) : zp.animal;
   var elementDisplay = isID ? (ZODIAC_ELEMENT_NAMES_ID[zp.element] || zp.element) : zp.element;
-  var combinedDisplay = elementDisplay + ' ' + animalDisplay;
+  // Indonesian puts the animal first (Kuda Logam), English the element (Metal Horse).
+  var combinedDisplay = isID ? animalDisplay + ' ' + elementDisplay : elementDisplay + ' ' + animalDisplay;
   var archetypeDisplay = ARCHETYPES[state.number];
 
   var badge = document.getElementById('synthesisBadge');
@@ -576,7 +577,7 @@ function renderZodiacSection(year) {
 
   var animalDisplay  = isID ? (ZODIAC_ANIMAL_NAMES_ID[profile.animal] || profile.animal) : profile.animal;
   var elementDisplay = isID ? (ZODIAC_ELEMENT_NAMES_ID[profile.element] || profile.element) : profile.element;
-  var combinedDisplay = elementDisplay + ' ' + animalDisplay;
+  var combinedDisplay = isID ? animalDisplay + ' ' + elementDisplay : elementDisplay + ' ' + animalDisplay;
   var glyph = ZODIAC_GLYPHS[profile.animal] || '';
 
   document.getElementById('zodiacSectionLabel').textContent = S.zodiacTitle;
@@ -1632,7 +1633,7 @@ function shareDetails() {
     var isID = lang === 'id';
     var animalDisplay  = isID ? (ZODIAC_ANIMAL_NAMES_ID[zp.animal] || zp.animal) : zp.animal;
     var elementDisplay = isID ? (ZODIAC_ELEMENT_NAMES_ID[zp.element] || zp.element) : zp.element;
-    zodiacSign = elementDisplay + ' ' + animalDisplay;
+    zodiacSign = isID ? animalDisplay + ' ' + elementDisplay : elementDisplay + ' ' + animalDisplay;
   }
   var weton = (state.weton && state.weton.forDate === state.birthDate) ? state.weton.name : '';
   if (weton && lang === 'id') {
