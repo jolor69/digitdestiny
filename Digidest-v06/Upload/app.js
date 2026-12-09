@@ -1657,8 +1657,8 @@ function renderShareCard(d) {
   var g = x.createRadialGradient(W / 2, 420, 60, W / 2, 620, 900);
   g.addColorStop(0, '#2a2012'); g.addColorStop(1, '#0C0A07');
   x.fillStyle = g; x.fillRect(0, 0, W, H);
-  x.strokeStyle = 'rgba(196,163,90,0.55)'; x.lineWidth = 2; x.strokeRect(48, 48, W - 96, H - 96);
-  x.strokeStyle = 'rgba(196,163,90,0.2)'; x.strokeRect(62, 62, W - 124, H - 124);
+  x.strokeStyle = 'rgba(196,163,90,0.55)'; x.lineWidth = 2; x.strokeRect(96, 96, W - 192, H - 192);
+  x.strokeStyle = 'rgba(196,163,90,0.2)'; x.strokeRect(110, 110, W - 220, H - 220);
   x.textAlign = 'center'; x.textBaseline = 'alphabetic';
 
   function spaced(t, px) {
@@ -1666,34 +1666,35 @@ function renderShareCard(d) {
     else x.fillText(t, W / 2, arguments[2]);
   }
   x.fillStyle = '#9C7A3C'; x.font = '28px "Courier Prime", monospace';
-  spaced('DIGIT DESTINY', 10, 150);
+  spaced('DIGIT DESTINY', 10, 200);
   x.fillStyle = '#9A8C70'; x.font = '26px "Courier Prime", monospace';
-  spaced(S.cardLifePath, 6, 240);
+  spaced(S.cardLifePath, 6, 270);
   x.fillStyle = '#C4A35A'; x.font = '300 280px "Cormorant Garamond", Georgia, serif';
-  x.fillText(String(state.number), W / 2, 480);
+  x.fillText(String(state.number), W / 2, 500);
   x.fillStyle = '#E8D5A3'; x.font = 'italic 400 64px "Cormorant Garamond", Georgia, serif';
   x.fillText(state.archetype || '', W / 2, 640);
 
   var tags = [d.zodiac, d.weton].filter(Boolean).join('   ·   ');
-  if (tags) { x.fillStyle = '#9C7A3C'; x.font = '30px "Courier Prime", monospace'; x.fillText(tags, W / 2, 720); }
+  if (tags) { x.fillStyle = '#9C7A3C'; x.font = '30px "Courier Prime", monospace'; x.fillText(tags, W / 2, 712); }
 
-  x.fillStyle = 'rgba(196,163,90,0.5)'; x.fillRect(W / 2 - 60, 770, 120, 1);
+  x.fillStyle = 'rgba(196,163,90,0.5)'; x.fillRect(W / 2 - 60, 760, 120, 1);
 
-  // Wrap the first sentence of the reading, max 6 lines.
+  // Wrap the first sentence of the reading, max 5 lines. Everything stays well
+  // inside the frame: some viewers draw their toolbar over the image edges.
   x.fillStyle = '#E8D5A3'; x.font = 'italic 40px "IM Fell English", Georgia, serif';
   var words = ('\u201C' + d.first + '\u201D').split(/\s+/), lines = [], line = '';
   for (var i = 0; i < words.length; i++) {
     var t = line ? line + ' ' + words[i] : words[i];
-    if (x.measureText(t).width > W - 220 && line) { lines.push(line); line = words[i]; } else { line = t; }
+    if (x.measureText(t).width > W - 300 && line) { lines.push(line); line = words[i]; } else { line = t; }
   }
   if (line) lines.push(line);
-  if (lines.length > 6) { lines = lines.slice(0, 6); lines[5] = lines[5].replace(/[\s,.;:]*\S*$/, '') + '\u2026'; }
-  for (var j = 0; j < lines.length; j++) x.fillText(lines[j], W / 2, 850 + j * 58);
+  if (lines.length > 5) { lines = lines.slice(0, 5); lines[4] = lines[4].replace(/[\s,.;:]*\S*$/, '') + '\u2026'; }
+  for (var j = 0; j < lines.length; j++) x.fillText(lines[j], W / 2, 840 + j * 56);
 
   x.fillStyle = '#9A8C70'; x.font = '26px "Courier Prime", monospace';
-  x.fillText(S.cardDiscover, W / 2, H - 150);
+  x.fillText(S.cardDiscover, W / 2, H - 205);
   x.fillStyle = '#C4A35A'; x.font = '34px "Courier Prime", monospace';
-  x.fillText(APP_URL.replace(/^https?:\/\//, ''), W / 2, H - 105);
+  x.fillText(APP_URL.replace(/^https?:\/\//, ''), W / 2, H - 160);
   return c;
 }
 

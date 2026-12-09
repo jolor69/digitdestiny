@@ -28,6 +28,11 @@ var ARCHETYPES_ID = {
   1: 'Sang Pemimpin', 2: 'Sang Pendamai', 3: 'Sang Pencipta', 4: 'Sang Pembangun', 5: 'Sang Penjelajah',
   6: 'Sang Pengasuh', 7: 'Sang Pencari', 8: 'Sang Pencapai', 9: 'Sang Humanis'
 };
+// Older Indonesian AI texts were generated with the English archetype or zodiac
+// names in the prompt ("sang Peacemaker"). Such texts are treated as stale and
+// regenerated, and new ones containing them are rejected.
+var EN_NAME_RE = /\b(Leader|Peacemaker|Creator|Builder|Explorer|Nurturer|Seeker|Achiever|Humanitarian|(Wood|Fire|Earth|Metal|Water) (Rat|Ox|Tiger|Rabbit|Dragon|Snake|Horse|Goat|Monkey|Rooster|Dog|Pig))\b/;
+function idTextStale(text, lang) { return lang === 'id' && !!text && EN_NAME_RE.test(text); }
 function archetypeName(n, lang) { return (lang === 'id' ? ARCHETYPES_ID : ARCHETYPES)[n]; }
 
 var READING_TYPES = ['core', 'strengths', 'shadow', 'love_work'];
@@ -643,6 +648,8 @@ function stripMarkdown(text) {
 // ── PROMPTS ──
 function buildPrompt(type, number, archetype, extra, lang) {
   var isID = lang === 'id';
+  // Indonesian prompts get the Indonesian archetype (Sang Pendamai, not "Peacemaker").
+  if (isID && number && ARCHETYPES_ID[number]) archetype = ARCHETYPES_ID[number];
 
   var system = isID
     ? 'Kamu adalah juru tafsir numerologi. Tulis HANYA teks bacaan dalam satu paragraf mengalir. DILARANG KERAS menggunakan tanda bintang, tanda pagar, peluru, tebal, miring, atau format markdown apapun. Tulis sebagai prosa biasa yang hangat dan personal dalam Bahasa Indonesia.'
@@ -652,19 +659,19 @@ function buildPrompt(type, number, archetype, extra, lang) {
 
   if (type === 'core') {
     user = isID
-      ? 'Tulis bacaan karakter inti untuk Angka Jalur Hidup ' + number + ', si ' + archetype + '. Satu paragraf mengalir, 120-150 kata. Tanpa judul, tanpa label, hanya prosa.'
+      ? 'Tulis bacaan karakter inti untuk Angka Jalur Hidup ' + number + ', ' + archetype + '. Satu paragraf mengalir, 120-150 kata. Tanpa judul, tanpa label, hanya prosa.'
       : 'Write a core character reading for Life Path Number ' + number + ', the ' + archetype + '. One flowing paragraph, 120-150 words. No titles, no labels, just prose.';
   } else if (type === 'strengths') {
     user = isID
-      ? 'Tulis bacaan kekuatan untuk Angka Jalur Hidup ' + number + ', si ' + archetype + '. Satu paragraf mengalir, 80-100 kata. Fokus pada bakat alami. Tanpa judul atau label.'
+      ? 'Tulis bacaan kekuatan untuk Angka Jalur Hidup ' + number + ', ' + archetype + '. Satu paragraf mengalir, 80-100 kata. Fokus pada bakat alami. Tanpa judul atau label.'
       : 'Write a strengths reading for Life Path Number ' + number + ', the ' + archetype + '. One flowing paragraph, 80-100 words. Focus on natural talents. No titles or labels.';
   } else if (type === 'shadow') {
     user = isID
-      ? 'Tulis bacaan sisi gelap untuk Angka Jalur Hidup ' + number + ', si ' + archetype + '. Satu paragraf mengalir, 80-100 kata. Fokus pada titik buta. Tanpa judul atau label.'
+      ? 'Tulis bacaan sisi gelap untuk Angka Jalur Hidup ' + number + ', ' + archetype + '. Satu paragraf mengalir, 80-100 kata. Fokus pada titik buta. Tanpa judul atau label.'
       : 'Write a shadow reading for Life Path Number ' + number + ', the ' + archetype + '. One flowing paragraph, 80-100 words. Focus on blind spots and growth edges. No titles or labels.';
   } else if (type === 'love_work') {
     user = isID
-      ? 'Tulis bacaan cinta dan pekerjaan untuk Angka Jalur Hidup ' + number + ', si ' + archetype + '. Satu paragraf mengalir, 100-120 kata. Bagi rata antara hubungan dan karier. Tanpa judul atau label.'
+      ? 'Tulis bacaan cinta dan pekerjaan untuk Angka Jalur Hidup ' + number + ', ' + archetype + '. Satu paragraf mengalir, 100-120 kata. Bagi rata antara hubungan dan karier. Tanpa judul atau label.'
       : 'Write a love and work reading for Life Path Number ' + number + ', the ' + archetype + '. One flowing paragraph, 100-120 words. Cover both relationships and career naturally. No titles or labels.';
   } else if (type === 'compatibility') {
     var numA = extra.number_a;
@@ -1070,7 +1077,7 @@ async function handleReading(req, env) {
 
   var cacheKey = 'v2:reading:' + lang + ':' + number + ':' + type;
   var cached = await kvGet(env.DIGIT_DESTINY_KV, cacheKey);
-  if (cached) {
+  if (cached && !idTextStale(cached, lang)) {
     return jsonResponse({ number: number, type: type, text: cached, fallback: false, cached: true });
   }
 
@@ -1080,7 +1087,7 @@ async function handleReading(req, env) {
   var text = (await aiRateLimited(req, env)) ? null : await callAI(env, prompt.system, prompt.user);
   text = stripMarkdown(text);
 
-  if (!text || !validateAIOutput(text)) {
+  if (!text || !validateAIOutput(text) || idTextStale(text, lang)) {
     return jsonResponse({
       number: number,
       type: type,
@@ -1374,10 +1381,10 @@ async function tgLimited(env, chatId) {
 async function cachedReading(env, number, type, lang) {
   var key = 'v2:reading:' + lang + ':' + number + ':' + type;
   var text = await kvGet(env.DIGIT_DESTINY_KV, key);
-  if (text) return text;
+  if (text && !idTextStale(text, lang)) return text;
   var p = buildPrompt(type, number, ARCHETYPES[number], null, lang);
   text = stripMarkdown(await callAI(env, p.system, p.user));
-  if (text && validateAIOutput(text)) { await kvSet(env.DIGIT_DESTINY_KV, key, text); return text; }
+  if (text && validateAIOutput(text) && !idTextStale(text, lang)) { await kvSet(env.DIGIT_DESTINY_KV, key, text); return text; }
   return getFallback(type, number);
 }
 async function cachedWetonText(env, weton, lang) {
@@ -1964,7 +1971,7 @@ async function handleWarm(req, env) {
       var cacheKey = 'v2:reading:' + wlang + ':' + num + ':' + wtype;
       if (!force) {
         var cached = await kvGet(env.DIGIT_DESTINY_KV, cacheKey);
-        if (cached) {
+        if (cached && !idTextStale(cached, wlang)) {
           results.push({ key: cacheKey, status: 'already_cached' });
           continue;
         }
@@ -1972,7 +1979,7 @@ async function handleWarm(req, env) {
       var prompt = buildPrompt(wtype, num, archetype, null, wlang);
       var text = await callAI(env, prompt.system, prompt.user);
       text = stripMarkdown(text);
-      if (text && validateAIOutput(text)) {
+      if (text && validateAIOutput(text) && !idTextStale(text, wlang)) {
         await kvSet(env.DIGIT_DESTINY_KV, cacheKey, text);
         results.push({ key: cacheKey, status: 'generated' });
       } else {
@@ -2009,28 +2016,30 @@ async function handleSynthesis(req, env) {
 
   var cacheKey = 'v2:synthesis:' + lang + ':' + lifepath + ':' + zodiacKey.replace(/\s+/g, '_');
   var cached = await kvGet(env.DIGIT_DESTINY_KV, cacheKey);
-  if (cached) {
+  if (cached && !idTextStale(cached, lang)) {
     return jsonResponse({ text: cached, fallback: false, cached: true });
   }
 
-  var archetype = ARCHETYPES[lifepath];
   var isID = lang === 'id';
+  var archetype = isID ? ARCHETYPES_ID[lifepath] : ARCHETYPES[lifepath];
+  // Indonesian prompt and fallback use the app's Indonesian sign name (Ayam Jantan Tanah).
+  var zodiacName = isID ? ZODIAC_DATA.animalsId[zParts[1]] + ' ' + ZODIAC_DATA.elementsId[zParts[0]] : zodiacKey;
 
   var system = isID
     ? 'Kamu adalah juru tafsir kepribadian. Tulis HANYA teks bacaan dalam satu paragraf mengalir. DILARANG KERAS menggunakan tanda bintang, tanda pagar, peluru, atau format markdown apapun. Tulis sebagai prosa biasa yang hangat dan personal dalam Bahasa Indonesia.'
     : 'You are a personality interpreter. Write ONLY the reading as flowing prose. NEVER use asterisks, hashtags, bullets, bold, italics, labels, or any markdown. Plain warm personal prose only. No titles, no section headers.';
 
   var user = isID
-    ? 'Tulis potret kepribadian gabungan untuk seseorang yang merupakan Jalur Hidup ' + lifepath + ' (' + archetype + ') dan ' + zodiacKey + ' dalam zodiak Tionghoa. Gabungkan kedua sistem secara alami — jangan sebut nama sistem. Tunjukkan bagaimana keduanya menciptakan kepribadian yang unik, termasuk kekuatan dan tegangan di antara keduanya. Satu paragraf mengalir, 120-140 kata Bahasa Indonesia.'
+    ? 'Tulis potret kepribadian gabungan untuk seseorang yang merupakan Jalur Hidup ' + lifepath + ' (' + archetype + ') dan ' + zodiacName + ' dalam zodiak Tionghoa. Gabungkan kedua sistem secara alami — jangan sebut nama sistem. Tunjukkan bagaimana keduanya menciptakan kepribadian yang unik, termasuk kekuatan dan tegangan di antara keduanya. Satu paragraf mengalir, 120-140 kata Bahasa Indonesia.'
     : 'Write a combined personality portrait for someone who is Life Path ' + lifepath + ' (' + archetype + ') and a ' + zodiacKey + ' in the Chinese zodiac. Weave both systems together naturally — do not name the systems. Show how they create a unique personality, including the strengths and tensions between them. One flowing paragraph, 120-140 words.';
 
   // Rate-limited callers get the normal fallback text instead of a paid AI call.
   var text = (await aiRateLimited(req, env)) ? null : await callAI(env, system, user);
   text = stripMarkdown(text);
 
-  if (!text || !validateAIOutput(text)) {
+  if (!text || !validateAIOutput(text) || idTextStale(text, lang)) {
     var fallback = isID
-      ? 'Jalur Hidup ' + lifepath + ' dan ' + zodiacKey + ' membentuk perpaduan kepribadian yang kaya — satu sistem membawa struktur dan tujuan, yang lain membawa warna dan cara kamu bergerak di dunia. Keduanya bekerja sama untuk membentuk siapa dirimu sebenarnya.'
+      ? 'Jalur Hidup ' + lifepath + ' dan ' + zodiacName + ' membentuk perpaduan kepribadian yang kaya — satu sistem membawa struktur dan tujuan, yang lain membawa warna dan cara kamu bergerak di dunia. Keduanya bekerja sama untuk membentuk siapa dirimu sebenarnya.'
       : 'Life Path ' + lifepath + ' and the ' + zodiacKey + ' form a rich personality blend — one system bringing structure and purpose, the other bringing color and the way you move through the world. Together they shape who you actually are.';
     return jsonResponse({ text: fallback, fallback: true, cached: false });
   }
