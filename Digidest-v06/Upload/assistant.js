@@ -9,7 +9,7 @@
 
   var T = {
     en: {
-      open: 'Ask', openLabel: 'Open the Digit Destiny assistant', close: 'Close',
+      open: 'Ask', openLabel: 'Ask — open the Digit Destiny assistant', close: 'Close',
       tabAsk: 'Ask AI', tabFeedback: 'Feedback',
       intro: 'Hi! Ask me anything about Digit Destiny: your Life Path number, Chinese zodiac, weton, neptu, jodoh or good days. Include a date as YYYY-MM-DD and I will use the app\'s exact calculation.',
       chips: ['What does Life Path 7 mean?', 'What is my weton if I was born 1995-08-17?', 'How is jodoh calculated?', 'Is 2027-01-04 a good day to move house?'],
@@ -24,7 +24,7 @@
       fbPrivacy: 'We store your message and the page you were on. Your contact is optional and only used to reply.'
     },
     id: {
-      open: 'Tanya', openLabel: 'Buka asisten Digit Destiny', close: 'Tutup',
+      open: 'Tanya', openLabel: 'Tanya — buka asisten Digit Destiny', close: 'Tutup',
       tabAsk: 'Tanya AI', tabFeedback: 'Masukan',
       intro: 'Halo! Tanyakan apa saja tentang Digit Destiny: angka Jalur Hidup, zodiak Tionghoa, weton, neptu, jodoh, atau hari baik. Tulis tanggal sebagai YYYY-MM-DD dan saya akan memakai perhitungan pasti dari aplikasi.',
       chips: ['Apa arti Jalur Hidup 7?', 'Apa wetonku kalau lahir 1995-08-17?', 'Bagaimana jodoh dihitung?', 'Apakah 2027-01-04 hari baik untuk pindah rumah?'],
