@@ -81,6 +81,9 @@ var T = {
     },
     btnSave: 'Save Profile',
     btnShare: 'Share',
+    btnShareImg: 'Save Image',
+    cardLifePath: 'LIFE PATH NUMBER',
+    cardDiscover: 'Discover yours',
     btnCompat: 'Compatibility',
     shareConfirm: 'Copied to clipboard',
     savePanelLabel: 'Name this profile',
@@ -201,6 +204,9 @@ var T = {
     },
     btnSave: 'Simpan Profil',
     btnShare: 'Bagikan',
+    btnShareImg: 'Simpan Gambar',
+    cardLifePath: 'ANGKA JALUR HIDUP',
+    cardDiscover: 'Temukan milikmu',
     btnCompat: 'Kompatibilitas',
     shareConfirm: 'Disalin ke clipboard',
     savePanelLabel: 'Beri nama profil ini',
@@ -640,6 +646,8 @@ function fetchWetonReading() {
   .then(function(data) {
     var w = data.weton;
     document.getElementById('wetonCombinedSign').textContent = w.weton_name;
+    state.weton = { name: w.weton_name, forDate: state.birthDate };
+    prepareShareCard();
     document.getElementById('wetonMetaRow').textContent =
       S.wetonNeptuLabel + ': ' + w.neptu + '  ·  ' + S.wetonWukuLabel + ': ' + w.wuku +
       (data.weton.maghrib_shifted ? '  ·  ' + S.wetonMaghribShifted : '');
@@ -751,6 +759,7 @@ var readingsSection = document.getElementById('readingsSection');
 var actionRow     = document.getElementById('actionRow');
 var btnSave       = document.getElementById('btnSave');
 var btnShare      = document.getElementById('btnShare');
+var btnShareImg   = document.getElementById('btnShareImg');
 var btnCompat     = document.getElementById('btnCompat');
 var shareConfirm  = document.getElementById('shareConfirm');
 var savePanel     = document.getElementById('savePanel');
@@ -825,6 +834,7 @@ function init() {
   document.getElementById('stepsToggle').textContent = S.stepsShow;
   document.getElementById('btnSave').textContent = S.btnSave;
   document.getElementById('btnShare').textContent = S.btnShare;
+  btnShareImg.textContent = S.btnShareImg;
   document.getElementById('btnCompat').textContent = S.btnCompat;
   document.getElementById('shareConfirm').innerHTML = '<span>&#10022;</span> ' + S.shareConfirm;
   document.getElementById('savePanelLabelEl').textContent = S.savePanelLabel;
@@ -890,6 +900,7 @@ function init() {
 
   btnSave.addEventListener('click', onSaveClick);
   btnShare.addEventListener('click', onShare);
+  btnShareImg.addEventListener('click', onSaveImage);
   btnCompat.addEventListener('click', onCompatToggle);
   saveConfirmBtn.addEventListener('click', onSaveConfirm);
   compatSubmitBtn.addEventListener('click', onCompatSubmit);
@@ -1251,6 +1262,7 @@ function fetchReading(type) {
     state.readingsLoaded++;
     if (state.readingsLoaded === READING_ORDER.length) {
       actionRow.classList.add('visible');
+      prepareShareCard();
     }
   })
   .catch(function() {
@@ -1259,6 +1271,7 @@ function fetchReading(type) {
     state.readingsLoaded++;
     if (state.readingsLoaded === READING_ORDER.length) {
       actionRow.classList.add('visible');
+      prepareShareCard();
     }
   });
 }
@@ -1475,11 +1488,7 @@ function resetToInput() {
 }
 
 // ── SHARE ──
-function onShare() {
-  if (!state.readings.core) {
-    showToast(S.toastNoReading);
-    return;
-  }
+function shareDetails() {
   var firstSentence = state.readings.core.split('.')[0] + '.';
   var zodiacSign = '';
   if (state.birthDate) {
@@ -1490,12 +1499,111 @@ function onShare() {
     var elementDisplay = isID ? (ZODIAC_ELEMENT_NAMES_ID[zp.element] || zp.element) : zp.element;
     zodiacSign = elementDisplay + ' ' + animalDisplay;
   }
+  var weton = (state.weton && state.weton.forDate === state.birthDate) ? state.weton.name : '';
+  if (weton && lang === 'id') {
+    var JAVA_DAY = { Sunday: 'Minggu', Monday: 'Senin', Tuesday: 'Selasa', Wednesday: 'Rabu', Thursday: 'Kamis', Friday: 'Jumat', Saturday: 'Sabtu' };
+    var wp = weton.split(' ');
+    weton = (JAVA_DAY[wp[0]] || wp[0]) + ' ' + (wp[1] || '');
+  }
   var text = S.shareText
     .replace('{n}', state.number)
     .replace('{arch}', state.archetype)
     .replace('{first}', firstSentence)
     .replace('{zodiac}', zodiacSign);
+  return { first: firstSentence, zodiac: zodiacSign, weton: weton, text: text };
+}
 
+// Draws a 1080x1350 result card (portrait, fits Instagram/WhatsApp status).
+function renderShareCard(d) {
+  var W = 1080, H = 1350;
+  var c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  var x = c.getContext('2d');
+  var g = x.createRadialGradient(W / 2, 420, 60, W / 2, 620, 900);
+  g.addColorStop(0, '#2a2012'); g.addColorStop(1, '#0C0A07');
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+  x.strokeStyle = 'rgba(196,163,90,0.55)'; x.lineWidth = 2; x.strokeRect(48, 48, W - 96, H - 96);
+  x.strokeStyle = 'rgba(196,163,90,0.2)'; x.strokeRect(62, 62, W - 124, H - 124);
+  x.textAlign = 'center'; x.textBaseline = 'alphabetic';
+
+  function spaced(t, px) {
+    if ('letterSpacing' in x) { x.letterSpacing = px + 'px'; x.fillText(t, W / 2 + px / 2, arguments[2]); x.letterSpacing = '0px'; }
+    else x.fillText(t, W / 2, arguments[2]);
+  }
+  x.fillStyle = '#9C7A3C'; x.font = '28px "Courier Prime", monospace';
+  spaced('DIGIT DESTINY', 10, 150);
+  x.fillStyle = '#9A8C70'; x.font = '26px "Courier Prime", monospace';
+  spaced(S.cardLifePath, 6, 240);
+  x.fillStyle = '#C4A35A'; x.font = '300 280px "Cormorant Garamond", Georgia, serif';
+  x.fillText(String(state.number), W / 2, 480);
+  x.fillStyle = '#E8D5A3'; x.font = 'italic 400 64px "Cormorant Garamond", Georgia, serif';
+  x.fillText(state.archetype || '', W / 2, 640);
+
+  var tags = [d.zodiac, d.weton].filter(Boolean).join('   ·   ');
+  if (tags) { x.fillStyle = '#9C7A3C'; x.font = '30px "Courier Prime", monospace'; x.fillText(tags, W / 2, 720); }
+
+  x.fillStyle = 'rgba(196,163,90,0.5)'; x.fillRect(W / 2 - 60, 770, 120, 1);
+
+  // Wrap the first sentence of the reading, max 6 lines.
+  x.fillStyle = '#E8D5A3'; x.font = 'italic 40px "IM Fell English", Georgia, serif';
+  var words = ('\u201C' + d.first + '\u201D').split(/\s+/), lines = [], line = '';
+  for (var i = 0; i < words.length; i++) {
+    var t = line ? line + ' ' + words[i] : words[i];
+    if (x.measureText(t).width > W - 220 && line) { lines.push(line); line = words[i]; } else { line = t; }
+  }
+  if (line) lines.push(line);
+  if (lines.length > 6) { lines = lines.slice(0, 6); lines[5] = lines[5].replace(/[\s,.;:]*\S*$/, '') + '\u2026'; }
+  for (var j = 0; j < lines.length; j++) x.fillText(lines[j], W / 2, 850 + j * 58);
+
+  x.fillStyle = '#9A8C70'; x.font = '26px "Courier Prime", monospace';
+  x.fillText(S.cardDiscover, W / 2, H - 150);
+  x.fillStyle = '#C4A35A'; x.font = '34px "Courier Prime", monospace';
+  x.fillText(APP_URL.replace(/^https?:\/\//, ''), W / 2, H - 105);
+  return c;
+}
+
+function shareCardBlob(d) {
+  // Canvas text only uses web fonts that are already loaded; load the card's faces explicitly.
+  var ready = document.fonts && document.fonts.load
+    ? Promise.all(['300 280px "Cormorant Garamond"', 'italic 400 64px "Cormorant Garamond"',
+        'italic 40px "IM Fell English"', '28px "Courier Prime"'].map(function(f) {
+        return document.fonts.load(f).catch(function() {});
+      }))
+    : Promise.resolve();
+  return ready.then(function() {
+    return new Promise(function(resolve) { renderShareCard(d).toBlob(resolve, 'image/png'); });
+  });
+}
+
+// Pre-render so onShare can call navigator.share synchronously: Safari rejects
+// share() once the click's user activation has been spent on an async step.
+var shareCardCache = null;
+function prepareShareCard() {
+  shareCardCache = null;
+  if (!state.readings.core || !navigator.canShare || !window.File) return;
+  var forNumber = state.number;
+  shareCardBlob(shareDetails()).then(function(blob) {
+    if (blob && state.number === forNumber) {
+      shareCardCache = new File([blob], shareCardFileName(), { type: 'image/png' });
+    }
+  }).catch(function() {});
+}
+
+function shareCardFileName() { return 'digit-destiny-' + state.number + '.png'; }
+
+function onSaveImage() {
+  if (!state.readings.core) { showToast(S.toastNoReading); return; }
+  shareCardBlob(shareDetails()).then(function(blob) {
+    if (!blob) return;
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = shareCardFileName();
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function() { URL.revokeObjectURL(a.href); }, 1000);
+  });
+}
+
+function shareTextFallback(text) {
   if (navigator.share) {
     navigator.share({ text: text }).catch(function() {});
   } else {
@@ -1506,6 +1614,30 @@ function onShare() {
       showToast(S.toastCopyFail);
     });
   }
+}
+
+function onShare() {
+  if (!state.readings.core) {
+    showToast(S.toastNoReading);
+    return;
+  }
+  var d = shareDetails();
+  // Share the image card where the device supports file sharing (mostly mobile).
+  if (shareCardCache && navigator.canShare({ files: [shareCardCache] })) {
+    navigator.share({ files: [shareCardCache], text: d.text }).catch(function() {});
+    return;
+  }
+  if (navigator.canShare && window.File) {
+    shareCardBlob(d).then(function(blob) {
+      var file = blob && new File([blob], shareCardFileName(), { type: 'image/png' });
+      if (file && navigator.canShare({ files: [file] })) {
+        return navigator.share({ files: [file], text: d.text }).catch(function() {});
+      }
+      shareTextFallback(d.text);
+    }).catch(function() { shareTextFallback(d.text); });
+    return;
+  }
+  shareTextFallback(d.text);
 }
 
 // ── COMPATIBILITY ──
