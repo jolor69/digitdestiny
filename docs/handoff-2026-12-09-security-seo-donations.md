@@ -55,4 +55,11 @@ All pushed to `main` and deployed:
 - `ae54643` index.html split: inline CSS → `Upload/app.css`, inline JS → `Upload/app.js` (classic script, still global functions).
 - `247628a` Share image card: 1080×1350 PNG drawn on canvas (number, archetype, zodiac, weton if computed, first sentence, URL). "Share" sends the image via Web Share where supported (pre-rendered for Safari), else text; new "Save Image" button downloads it.
 
-Remaining ideas: daily insight on the web (push/email), more petungan event types + good-day calendar, single cache-version constant for `v2:` keys. (Saved profiles already exist.)
+- `a6da6e1` Good-day calendar + formula petungan + /today:
+  - New event types (method `formula`, labelled "from secondary sources"): `building_house` ((day+pasaran neptu) mod 4: Guru/Ratu good), `moving_house_pancasuda` ((birth neptu + day neptu) mod 5: Sri/Lungguh/Gedhong good; needs `birth_date`), `wedding_month` (Suro/Mulud/Poso/Apit avoided; Javanese month ≈ Umm al-Qura Hijri month via Intl). Sources and worked-example checks are in the worker.js comment above `PETUNGAN_FORMULAS`. The 4 old types are unchanged and now labelled "general practice".
+  - `POST /api/weton/calendar {event_type, month:'YYYY-MM', birth_date?, lang}`: no AI, no KV. `GET /api/today?lang=`: Jakarta date's weton, neptu, Javanese month, building/wedding verdicts.
+  - Formula AI texts are cached per category under `v3:weton:goodday:<lang>:<type>:f:<Category>`. One bad v2 text (`v2:weton:goodday:id:moving_house_pancasuda:f:Lungguh`, with a title line and the raw key) is orphaned and harmless.
+  - App: month calendar under the petungan form (tap a day → reading); verdict line shows the arithmetic.
+  - `/today` (`Upload/today.html`): today's Javanese day + two good-day notes + daily insight for a remembered Life Path number (`localStorage dd_today_number`, falls back to the first saved profile; the app sets it on reveal). Linked in the nav and the sitemap (95 URLs).
+
+Remaining ideas: web push/email for the daily insight (decided against for now), single cache-version constant for `v2:` keys, check the formula rules against a printed Betaljemur Adammakna if one turns up. Known gap: legacy petungan prompts still pass the raw event key (e.g. "moving_house") to the AI; their cached v2 texts may contain it.
