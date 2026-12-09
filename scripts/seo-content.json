@@ -113,5 +113,391 @@
       }
     }
   },
-  "weton": {}
+  "weton": {
+    "Saturday Legi": {
+      "weekday": "Saturday",
+      "pasaran": "Legi",
+      "weekdayNeptu": 9,
+      "pasaranNeptu": 5,
+      "neptu": 14,
+      "text": {
+        "en": "Born under the harmonious alignment of Sabtu Legi, with a neptu of 14, this individual carries an aura of balance and introspection. Their spirit thrives in moments of quiet reflection, finding clarity in stillness and wisdom in simplicity. Nature’s rhythms resonate deeply within them, guiding their intuition and nurturing a profound connection to the world around them. They are drawn to acts of kindness, often serving as a steady presence for those in need, their compassion flowing effortlessly. Yet, their inner world is a tapestry of complexity, where emotions ebb and flow like tides. Challenges are met with resilience, as they understand the cyclical nature of life, embracing both joy and sorrow as part of a greater whole. Their journey is one of growth, seeking harmony within themselves and the universe.",
+        "id": "Sabtu Legi dengan neptu 14 membawa aura ketenangan dan kedalaman yang khas. Mereka yang terlahir dalam hari ini sering kali memiliki intuisi yang tajam dan kemampuan untuk meresapi hal-hal yang tersembunyi. Sikapnya tenang namun penuh perhitungan, membuatnya mampu menghadapi tantangan dengan kepala dingin. Mereka cenderung memilih jalan yang bijaksana, tidak terburu-buru dalam mengambil keputusan, namun ketika sudah menentukan pilihan, tekadnya tak mudah goyah. Meski terlihat sederhana, mereka memiliki kekuatan batin yang luar biasa, mampu menjadi sandaran bagi orang-orang di sekitarnya. Kebijaksanaan dan kesabaran menjadi ciri khas yang selalu melekat, membuat mereka dihormati dalam lingkungan sosialnya."
+      }
+    },
+    "Sunday Pahing": {
+      "weekday": "Sunday",
+      "pasaran": "Pahing",
+      "weekdayNeptu": 5,
+      "pasaranNeptu": 9,
+      "neptu": 14,
+      "text": {
+        "en": "This soul moves with the quiet strength of water meeting earth, flowing yet rooted. Sunday Pahing grants them a gentle duality—surface calm masking deep currents, where reason and intuition dance like sunlight on ripples. Their neptu of 14 weaves balance: four directions meeting ten fingers, practical hands holding lunar dreams. They build bridges between instinct and intellect, their path neither wholly planned nor entirely surrendered to chance. In Javanese tradition, such a day whispers of hidden resilience—soft-spoken power that endures storms not by defiance, but by yielding without breaking. Their challenge lies in trusting both the solid ground beneath and the tides within, for their wisdom blossoms when neither overpowers the other. Watch how they turn obstacles into reflections, how stillness becomes their secret motion.",
+        "id": "Di balik terbitnya matahari Minggu Pahing, tersembunyi kekuatan yang tenang namun mendalam. Mereka yang lahir dengan neptu 14 seringkali memancarkan aura ketenangan yang mampu menenangkan hati orang di sekitarnya. Karakternya seperti aliran sungai, mengalir dengan lembut namun penuh ketegasan. Mereka memiliki kemampuan untuk melihat segala sesuatu dari berbagai sudut pandang, membuatnya bijak dalam mengambil keputusan. Meski terkadang terlihat diam, pemikirannya selalu bergerak, mencari solusi yang tepat dan harmonis. Keseimbangan antara kecerdasan dan empati membuatnya menjadi sosok yang dipercaya dan dihormati. Namun, di balik ketenangannya, ada semangat yang membara, siap membawa perubahan bagi lingkungannya. Mereka adalah penjaga harmoni dalam setiap langkah kehidupan."
+      }
+    },
+    "Monday Pon": {
+      "weekday": "Monday",
+      "pasaran": "Pon",
+      "weekdayNeptu": 4,
+      "pasaranNeptu": 7,
+      "neptu": 11,
+      "text": {
+        "en": "In the rhythm of Senin Pon, there’s a quiet strength, a balance between introspection and action. This neptu carries the essence of stability, grounding the spirit in patience and thoughtfulness. Those born under this weton often navigate life with a gentle yet firm resolve, finding harmony in both the seen and unseen. Their intuition is sharp, guided by a deep connection to the cycles of life, allowing them to adapt with grace. Yet, there’s also a yearning for deeper understanding, a pull toward uncovering hidden truths. This energy encourages them to embrace their duality—calm yet decisive, contemplative yet proactive. They are often drawn to roles that require nurturing wisdom, offering guidance rooted in empathy. In their journey, they learn to trust the quiet voice within, finding strength in stillness and purpose in their steady presence.",
+        "id": "Individu dengan weton Senin Pon, dengan neptu sebelas, sering digambarkan sebagai sosok yang penuh dinamika dan ketenangan yang seimbang. Mereka memiliki aura yang memancarkan kebijaksanaan, layaknya pohon rindang yang memberikan keteduhan. Karakternya cenderung penuh perhitungan, namun juga mampu mengambil keputusan dengan cepat saat diperlukan. Dalam budaya Jawa, Senin Pon sering dikaitkan dengan energi yang harmonis, mengingatkan pada keseimbangan antara langit dan bumi. Mereka dikenal sebagai pribadi yang peka terhadap lingkungan sekitar, mampu menyerap energi positif dan mengubahnya menjadi kekuatan untuk membantu sesama. Meski terkadang terkesan introvert, mereka memiliki jiwa sosial yang tinggi, selalu ingin memberi tanpa mengharap imbalan. Kehidupan mereka sering diwarnai oleh perjalanan spiritual yang mendalam, mencari makna dari setiap peristiwa yang dialami. Dengan segala kelebihan dan tantangannya, mereka adalah cerminan dari harmoni yang terus dijaga dalam kehidupan sehari-hari."
+      }
+    },
+    "Tuesday Wage": {
+      "weekday": "Tuesday",
+      "pasaran": "Wage",
+      "weekdayNeptu": 3,
+      "pasaranNeptu": 4,
+      "neptu": 7,
+      "text": {
+        "en": "The one born on Selasa Wage moves through life with a quiet intensity, their rhythm attuned to the undercurrents others might miss. Seven’s vibration lends them a thoughtful precision—actions weighed, words measured—yet beneath the restraint simmers a depth of feeling that surfaces in unexpected moments. They navigate the world with a duality: practical in daylight, dreamers by moonlight, their resolve firm yet their heart porous to the unseen. There’s an artistry to their patience, a way of bending without breaking, as if they understand time’s hidden folds. Challenges may come in waves, but so too does their ability to distill chaos into something deliberate. Their path isn’t loud, but it lingers—like the scent of rain on warm earth after a storm that never quite announced its arrival.",
+        "id": "Lahir di hari Selasa Wage, ia membawa neptu tujuh yang lekat dengan keteguhan sekaligus kepekaan. Dalam aliran hidupnya, ada ketajaman intuisi yang kerap menuntunnya melewati kerumitan, seperti pedang bermata dua: tegas namun mudah tersentuh. Banyak yang mengatakan ia mampu membaca yang tak terucap, menangkap getaran-getaran halus di balik senyum atau diam orang lain. Jalannya tak selalu lurus, seringkali berliku seperti sungai yang mengenal setiap batu penghalang, tapi justru di situlah kekuatannya—ia belajar menari di antara tuntunan akal dan bisikan rasa. Ada saatnya ia teguh bagai karang menahan ombak, ada kalanya mengalir laksana angin yang tak bisa dikurung. Selasa Wage memberinya resonansi khusus: bukan untuk ditakdirkan, tapi untuk memahami bahwa hidup adalah seni merangkai polaritas."
+      }
+    },
+    "Wednesday Kliwon": {
+      "weekday": "Wednesday",
+      "pasaran": "Kliwon",
+      "weekdayNeptu": 7,
+      "pasaranNeptu": 8,
+      "neptu": 15,
+      "text": {
+        "en": "In the quiet hum of Rabu Kliwon, a soul moves with a balance of introspection and resilience. Neptu 15 whispers of depth, a grounding force that anchors them amidst life’s currents. Their spirit carries a duality—calm yet intense, like the stillness of water that hides unseen currents beneath. They are drawn to moments of solitude, finding clarity in introspection, yet their presence often becomes a subtle beacon for others seeking guidance. Challenges may arise, but they meet them with a quiet strength, their intuition a steady compass. Creativity flows naturally, often expressed in subtle, meaningful ways. They are attuned to the rhythms of the unseen, finding harmony in the interplay of light and shadow. Life, for them, is a dance of patience and purpose, where each step is both deliberate and fluid.",
+        "id": "Orang yang terlahir dengan weton Rabu Kliwon sering memancarkan aura misterius yang memikat, seolah membawa kebijaksanaan purba dalam sorot matanya. Neptu lima belas memberi mereka kedalaman batin yang jarang terungkap, membuatnya seperti sungai yang tenang di permukaan namun penuh arus di dasarnya. Mereka cenderung peka terhadap hal-hal gaib, memiliki naluri tajam yang kadang mengagetkan orang di sekitarnya. Dalam tradisi Jawa, mereka dianggap sebagai penjaga keseimbangan antara alam nyata dan alam halus, sering menjadi penengah dalam konflik tanpa perlu banyak bicara. Meski terkesan pendiam, kata-katanya sarat makna ketika diucapkan, ibarat pusaka warisan leluhur yang hanya dikeluarkan saat dibutuhkan. Kehidupannya tak lepas dari ritme alam, mengalir antara kesederhanaan dan kedalaman filosofis yang tak semua orang pahami."
+      }
+    },
+    "Thursday Legi": {
+      "weekday": "Thursday",
+      "pasaran": "Legi",
+      "weekdayNeptu": 8,
+      "pasaranNeptu": 5,
+      "neptu": 13,
+      "text": {
+        "en": "Those born under Kamis Legi carry a quiet grace, their presence often soothing like the gentle rhythm of rain on leaves. With a neptu of 13, they are marked by balance—neither entirely bound by tradition nor fully swept by modernity, but navigating both with thoughtful ease. Their hearts are attuned to subtle shifts in the world around them, making them perceptive and empathetic, though they may sometimes retreat into their own quiet sanctuary. There is a depth to their spirit, a reservoir of patience and resilience that allows them to endure life’s ebbs and flows without losing their calm. Yet, beneath their composed exterior lies a yearning for connection, a desire to bridge the distance between themselves and others. They are seekers of harmony, often finding beauty in the delicate interplay of light and shadow, and wisdom in the pauses between words.",
+        "id": "Mereka yang terlahir dengan neptu tiga belas di Kamis Legi memancarkan aura tenang yang dalam, seperti telaga di tengah hutan. Wataknya halus namun berisi, bagai batang bambu yang lentur tapi tak mudah patah. Dalam tradisi Jawa, mereka dianggap sebagai pengayom alami—orang yang tanpa diminta akan tergerak membantu, namun tak pernah berkoar tentang kebaikan yang diberikannya. Ada kebijaksanaan dalam cara mereka menimbang perkara, tak terburu-buru memutuskan, seolah waktu sendiri yang bekerja melalui tangan mereka. Seni dan keindahan sering kali menjadi pelarian jiwa mereka, tempat melarutkan segala kerumitan hidup menjadi sesuatu yang bermakna. Meski kadang dianggap terlalu merenung, sesungguhnya merekalah penjaga keseimbangan yang tanpa tanda jasa."
+      }
+    },
+    "Friday Pahing": {
+      "weekday": "Friday",
+      "pasaran": "Pahing",
+      "weekdayNeptu": 6,
+      "pasaranNeptu": 9,
+      "neptu": 15,
+      "text": {
+        "en": "In the quiet rhythm of Jumat Pahing, with neptu fifteen, there is a soul attuned to the balance of earth and sky. This individual carries a spirit of patience and introspection, often finding solace in moments of stillness amidst life’s currents. Like the gentle rain that nourishes the soil, their presence brings a sense of renewal and calm to those around them. They are drawn to harmony, seeking to mend what is broken and nurture what thrives. Yet, beneath this serenity lies a quiet strength, a resilience forged through challenges faced with grace. Their path is one of careful reflection, where decisions are weighed with wisdom and actions guided by compassion. In their journey, they learn to embrace both the light and shadow within, finding beauty in the delicate dance of life’s contrasts.",
+        "id": "Orang dengan weton Jumat Pahing sering kali dianggap memiliki karakter yang kuat dan penuh dinamika. Mereka dikenal sebagai pribadi yang teguh dalam prinsip, namun tetap fleksibel dalam menghadapi perubahan. Kecerdasan emosional yang dimiliki membuat mereka mampu memahami situasi dengan bijak, sekaligus menjadi penengah dalam berbagai konflik. Meski terkadang terkesan ambisius, mereka selalu berusaha menyeimbangkan antara kepentingan diri dan kebaikan bersama. Keberanian dan kejujuran menjadi ciri khas yang sering melekat pada diri mereka, membuat mereka dihormati dalam lingkungan sosial. Namun, di balik ketegaran itu, terdapat sisi yang peka dan penuh empati terhadap sesama. Mereka adalah pribadi yang terus mencari makna dalam setiap langkah hidup, selalu berusaha tumbuh dan berkontribusi bagi sekitar."
+      }
+    },
+    "Saturday Pon": {
+      "weekday": "Saturday",
+      "pasaran": "Pon",
+      "weekdayNeptu": 9,
+      "pasaranNeptu": 7,
+      "neptu": 16,
+      "text": {
+        "en": "Weton Sabtu Pon (Saturday Pon, neptu 16)  \n\nA quiet strength moves through you, like water shaping stone—steady, patient, yet with depths unseen. Sabtu Pon carries the weight of contemplation, a day for grounding, for turning inward before stepping forward. Your neptu, 16, speaks of balance—neither too light nor too heavy—a rhythm between giving and receiving. There’s a practicality in your nature, but also an intuition that flickers at the edges of decisions, a sense of when to hold and when to yield. Life may ask you to bridge contradictions: stillness and action, solitude and connection. Trust the wisdom in your pauses. Your path isn’t about force but alignment, like finding the current in a river. Let the day’s energy remind you—softness can be resilience, and what seems slow often arrives exactly when it should.",
+        "id": "Dia yang lahir di hari Sabtu Pon membawa getaran langka dalam langkahnya—tenang tapi penuh pertimbangan, seperti sungai yang mengalir dalam namun tak terburu-buru. Ada kedalaman dalam caranya memandang dunia, seolah setiap hal harus diselami dulu sebelum direspons. Alam memberinya kesabaran yang kokoh, tapi juga kepekaan yang membuatnya mudah tersentuh oleh ketidakadilan. Dalam tradisi Jawa, neptu enam belas ini seperti kayu jati yang tua: kuat akarnya, tapi lentur saat angin menerpa. Hidupnya sering diwarnai pilihan-pilihan berat yang menuntut kebijaksanaan, bukan sekadar kecerdasan. Di balik sikapnya yang kalem, tersimpan api kreativitas yang menyala pelan, menempa ide-ide menjadi sesuatu yang bermakna. Bukan tipe yang gegabah, tapi sekali berkomitmen, tak mudah goyah."
+      }
+    },
+    "Sunday Wage": {
+      "weekday": "Sunday",
+      "pasaran": "Wage",
+      "weekdayNeptu": 5,
+      "pasaranNeptu": 4,
+      "neptu": 9,
+      "text": {
+        "en": "Under the quiet light of Sunday Wage, the air hums with a gentle tension—a soul both fluid and deliberate, carrying the weight of nine. There is grace in their patience, a slow-moving river that knows its destination yet lingers in the bends, savoring the journey. Their heart is generous, but caution lingers beneath, as if every kindness must first pass through the sieve of wisdom. The world speaks to them in cycles—soft echoes of beginnings and endings—teaching them that even stillness holds momentum. They are drawn to harmony, yet their path is not without friction; life asks them to balance warmth with discernment, to trust without naivety. In the dance of Wetu and Wage, they learn: to give is sacred, but to choose when to withhold is the deeper art.",
+        "id": "Seseorang dengan weton Minggu Wage memiliki neptu sembilan, yang menggambarkan energi yang kuat dan penuh dinamika. Mereka sering kali dipandang sebagai individu yang penuh semangat, dengan daya tarik alami yang mampu memengaruhi orang di sekitarnya. Dalam budaya Jawa, neptu sembilan melambangkan kesempurnaan dan keberlanjutan, sehingga mereka cenderung memiliki pendirian yang teguh dan tekad yang tak mudah goyah. Mereka juga dikenal sebagai pribadi yang mampu menyeimbangkan antara tradisi dan modernitas, menjadikan mereka sosok yang adaptif namun tetap berakar pada nilai-nilai luhur. Meski demikian, energi yang besar ini perlu diarahkan dengan bijak agar tidak meledak secara impulsif. Dengan kesadaran akan potensi diri, mereka dapat menjadi pemimpin yang inspiratif dan penjaga harmoni dalam lingkungan sosialnya."
+      }
+    },
+    "Monday Kliwon": {
+      "weekday": "Monday",
+      "pasaran": "Kliwon",
+      "weekdayNeptu": 4,
+      "pasaranNeptu": 8,
+      "neptu": 12,
+      "text": {
+        "en": "Those born on Wetu Senin Kliwon carry a quiet intensity, like still water hiding unseen currents. The blend of Monday’s clarity and Kliwon’s mystique grants them an instinct for reading between the lines—unspoken tensions, hidden meanings—yet they often keep their own depths veiled. There’s a duality here: practical steps guided by intuition, discipline softened by sudden compassion. Their path may twist unexpectedly, for routine chafes them, though they’ll uphold duty with a solemnity that surprises even themselves. Relationships thrive when others respect their need for solitude, that sacred pause to recalibrate. Challenges arise not from lack of strength, but from overthinking the weight of choices. Yet when they trust their gut, the right doors open as if by magic. Their gift lies in balancing the seen and unseen, turning whispers into wisdom.",
+        "id": "Seseorang dengan weton Senin Kliwon, yang memiliki neptu 12, sering digambarkan sebagai pribadi yang penuh misteri namun memiliki ketajaman intuisi yang luar biasa. Mereka cenderung memiliki aura yang kuat, mampu menarik perhatian tanpa perlu berusaha keras. Meskipun terkadang terlihat tenang dan pendiam, di balik itu tersimpan kekuatan emosi yang mendalam dan kemampuan untuk memahami situasi dengan cepat. Kehidupan mereka sering diwarnai oleh dinamika antara sisi spiritual dan duniawi, membuat mereka senang merenung dan mencari makna di balik setiap kejadian. Mereka memiliki kecenderungan untuk menjadi penjaga harmoni, seringkali menjadi penengah dalam konflik. Namun, mereka juga perlu berhati-hati agar tidak terlalu terbawa oleh pikiran atau perasaan yang dalam, karena hal itu dapat membuat mereka mudah merasa lelah secara emosional."
+      }
+    },
+    "Tuesday Legi": {
+      "weekday": "Tuesday",
+      "pasaran": "Legi",
+      "weekdayNeptu": 3,
+      "pasaranNeptu": 5,
+      "neptu": 8,
+      "text": {
+        "en": "Those born under weton Selasa Legi carry the gentle resonance of Tuesday's dawn, a time when the world stirs softly, balancing rest and renewal. Their essence is marked by a quiet strength, like the steady flow of a river that knows its course yet adapts to the land it traverses. With neptu 8, they embody harmony, a bridge between intuition and action, often finding their purpose in fostering connections and understanding. Their path is one of patience and persistence, guided by an inner calm that allows them to navigate life’s complexities with grace. They are drawn to beauty and balance, seeking to create environments where others feel at ease. Yet, their journey is not without challenges, as they must learn to trust their own voice amidst the noise of the world, finding their rhythm in the quiet moments of reflection.",
+        "id": "Orang yang terlahir pada Selasa Legi membawa aura keteguhan yang lembut, seperti sungai yang mengalir tenang namun dalam. Mereka memiliki kecerdasan intuitif yang tajam, mampu merasakan getaran emosi di sekitarnya tanpa perlu banyak bicara. Wataknya ibarat kayu jati yang kokoh—sulit goyah oleh badai, tapi justru semakin berkilau setelah diguyur hujan. Dalam tradisi Jawa, neptu 8 melambangkan keseimbangan sempurna antara langit dan bumi; mereka sering menjadi penengah alami dalam konflik, mendamaikan tanpa memihak. Ada kesabaran yang melekat dalam setiap tindakannya, seperti petani yang tahu persis kapan harus menabur benih dan menuai. Namun di balik ketenangannya, tersimpan api kreativitas yang tak pernah padam, terungkap lewat seni, kata-kata, atau karya tangan yang penuh ketelitian. Kehidupannya adalah tarian halus antara memegang tradisi dan merangkul pembaruan."
+      }
+    },
+    "Wednesday Pahing": {
+      "weekday": "Wednesday",
+      "pasaran": "Pahing",
+      "weekdayNeptu": 7,
+      "pasaranNeptu": 9,
+      "neptu": 16,
+      "text": {
+        "en": "Here they come, stepping lightly through the rain-slicked streets, their laughter bright as noon but their thoughts drifting to the river’s edge. Wednesday Pahing gives them hands that mend and minds that wander—always stitching together what others overlook, yet restless when the air grows still. Sixteen is their number, a balance that asks them to weigh patience against impulse. They move like water: gentle when unhindered, fierce when channeled. Some say they are too quick to bend, but this is their wisdom—knowing when to yield lets them shape the world around them without breaking it. Let them carry their contradictions lightly. In one pocket, ripe mangoes; in the other, salt. They’ll know which to offer when the moment comes.",
+        "id": "Ia lahir dengan ketajaman batin yang jarang, Rabu Pahing memberinya getar jiwa yang dalam. Langkahnya kerap diiringi naluri kuat, seolah alam sendiri membisikkan jalan. Meski kadang terkesan misterius, sesungguhnya ia cuma menyimpan kepekaan terhadap hal-hal yang luput dari perhatian biasa. Dalam diamnya tersimpan kebijaksanaan tua, dalam senyumnya terpendam kemampuan membaca situasi tanpa kata. Hidupnya adalah tarian halus antara logika dan firasat, di mana keputusan-keputusan kecil kerap membawa berkah tak terduga. Bukan tanpa badai, tapi ia selalu menemukan cara untuk tetap tegak sambil memeluk pelajaran dari setiap musim."
+      }
+    },
+    "Thursday Pon": {
+      "weekday": "Thursday",
+      "pasaran": "Pon",
+      "weekdayNeptu": 8,
+      "pasaranNeptu": 7,
+      "neptu": 15,
+      "text": {
+        "en": "This one moves through life with a quiet intensity, their spirit shaped by the fluid wisdom of Thursday Pon. The neptu of 15 lends them depth—a reservoir of emotion beneath still waters, slow to stir but powerful when awakened. They navigate the world with intuitive grace, attuned to subtleties others miss, though their patience sometimes borders on hesitation. There’s an artistry in their restraint, a way of holding back just enough to preserve mystery. Their challenges lie in reconciling inner tides—moments of brilliant clarity followed by stretches of reflection that may seem like withdrawal. Yet this rhythm is their strength: they understand that some truths only reveal themselves in the waiting. When they choose to act, it is with precision, their touch as deliberate as rain finding its path down stone.",
+        "id": "Orang dengan weton Kamis Pon membawa neptu 15, pancaran energi yang unik antara keteguhan dan keluwesan. Kamis, hari yang diasosiasikan dengan kemakmuran dan kebijaksanaan, bertemu dengan Pon yang halus namun dalam, menciptakan karakter yang mampu beradaptasi tanpa kehilangan prinsip. Mereka sering kali memiliki intuisi tajam, seolah memahami getaran alam bawah sadar orang lain. Kerja kerasnya tak berlebihan, selalu disertai jeda untuk merenung atau menikmati keheningan. Dalam tradisi Jawa, neptu 15 mengisyaratkan keseimbangan—tidak terlalu panas maupun dingin—seperti api unggun yang tepat untuk menghangatkan sekaligus menerangi. Meski terkadang dianggap misterius karena sikapnya yang kontemplatif, sesungguhnya mereka pendengar yang setia dan penuh empati. Jalani hidup dengan harmoni, seperti aliran air yang menemukan celah di antara batu tanpa perlu menerjang."
+      }
+    },
+    "Friday Wage": {
+      "weekday": "Friday",
+      "pasaran": "Wage",
+      "weekdayNeptu": 6,
+      "pasaranNeptu": 4,
+      "neptu": 10,
+      "text": {
+        "en": "A person born on Jumat Wage carries the quiet strength of a day balanced between devotion and earthly flow. The neptu of 10 suggests a spirit attuned to both depth and adaptability—like water finding its path through stone without losing its essence. Fridays soften the sharpness of Wage’s pragmatic energy, lending a compassionate undercurrent to decisions. There’s an instinctive rhythm here, an understanding that patience and small, deliberate actions accumulate into something enduring. Challenges may arise not from inertia but from over-calculating the tides—when to yield, when to press forward. Yet this day bestows an unspoken resilience, a way of holding contradictions lightly: tradition and innovation, solitude and communion. The key lies in trusting the quiet voice that knows when to bend and when to stand firm.",
+        "id": "Mereka yang terlahir di Jumat Wage sering memancarkan aura ketenangan yang dalam, seolah membawa kebijaksanaan yang matang sebelum waktunya. Ada keteguhan dalam langkahnya, seperti bumi yang tak tergoyahkan, namun tetap mengalir layaknya sungai yang sabar mengikis batu. Sikapnya serba pertengahan—tidak terlalu bersemangat, tak pula dingin—seimbang bagai penari yang paham betul irama gendang. Dalam setiap keputusan, ia merenung panjang, mempertimbangkan untung rugi dengan cermat, seakan angka-angka neptu itu menjelma menjadi peta batin yang ia ikuti. Meski demikian, di balik ketenangannya tersimpan gairah kreatif yang bisa menyala tiba-tiba, seperti api dalam sekam, mengubah kebiasaannya yang rutin menjadi sesuatu yang penuh kejutan."
+      }
+    },
+    "Saturday Kliwon": {
+      "weekday": "Saturday",
+      "pasaran": "Kliwon",
+      "weekdayNeptu": 9,
+      "pasaranNeptu": 8,
+      "neptu": 17,
+      "text": {
+        "en": "Those born on Sabtu Kliwon carry the essence of introspection and depth, their neptu of 17 weaving a tapestry of resilience and spiritual sensitivity. The union of Saturday’s grounding energy and Kliwon’s mystical aura grants them a quiet strength, often drawn to explore life’s hidden layers. They possess an innate ability to navigate challenges with grace, their intuition serving as a guiding light. Their path is marked by moments of solitude, where they recharge and reflect, emerging with insights that others might overlook. While their exterior may seem calm, their inner world is vibrant, driven by a desire to understand the unseen. Relationships are profound for them, built on trust and shared meaning. They are seekers of harmony, often finding beauty in balance, and their presence brings a sense of calm to those around them.",
+        "id": "Sabtu Kliwon, dengan neptu tujuh belas, menggambarkan sosok yang penuh ketenangan namun memiliki daya tarik misterius. Mereka dikenal memiliki ketajaman intuisi dan kemampuan untuk melihat hal-hal yang tersembunyi di balik permukaan. Keseimbangan antara kekuatan batin dan kecerdasan praktis membuatnya mampu menghadapi tantangan dengan bijaksana. Meski terkadang terkesan pendiam, keberadaan mereka sering memberikan pengaruh yang mendalam bagi orang-orang di sekitarnya. Mereka memiliki kecenderungan untuk mencari makna dalam setiap pengalaman, menjadikan hidupnya sebagai perjalanan spiritual yang penuh renungan. Sabtu Kliwon juga melambangkan keselarasan antara dunia fisik dan spiritual, menjadikan mereka pribadi yang harmonis dan penuh pesona. Dalam budaya Jawa, mereka dianggap memiliki aura yang kuat, mampu membawa kedamaian dan ketenangan dalam situasi apa pun."
+      }
+    },
+    "Sunday Legi": {
+      "weekday": "Sunday",
+      "pasaran": "Legi",
+      "weekdayNeptu": 5,
+      "pasaranNeptu": 5,
+      "neptu": 10,
+      "text": {
+        "en": "In the gentle embrace of Minggu Legi, there lies a soul attuned to harmony, their essence woven with the threads of balance and grace. With a neptu of 10, they carry a quiet strength, like the steady flow of a river that nurtures the land it touches. Their nature is marked by adaptability, blending resilience with a softness that invites trust and connection. They are drawn to moments of reflection, finding solace in the quiet pauses of life, yet their spirit is not one of isolation—they thrive in fostering warmth and understanding among those they hold dear. Challenges may arise, but their inner equilibrium allows them to navigate storms with a steady heart. Minggu Legi bestows upon them a gift: the ability to weave serenity into chaos, grounding themselves and others in the beauty of simplicity.",
+        "id": "Minggu Legi, dengan neptu sepuluh, menggambarkan sosok yang harmonis dan penuh keseimbangan. Mereka memiliki aura yang menenangkan dan kemampuan alami untuk menciptakan kedamaian di sekitarnya. Karakternya sering dicirikan oleh kepekaan terhadap lingkungan dan ketajaman intuisi yang membuatnya mudah memahami perasaan orang lain. Meski begitu, mereka juga memiliki sisi tegas dan bijaksana, terutama dalam mengambil keputusan yang penting. Orang dengan weton ini cenderung menghargai tradisi dan kebijaksanaan leluhur, menjadikannya sebagai penjaga nilai-nilai yang luhur. Mereka punya kemampuan untuk memadukan antara sikap modern dan penghormatan terhadap budaya, menciptakan harmoni dalam kehidupan sehari-hari. Kehidupan mereka sering diwarnai oleh rasa syukur dan sikap rendah hati, menjadikannya sosok yang dihormati dan dikagumi dalam lingkup sosial."
+      }
+    },
+    "Monday Pahing": {
+      "weekday": "Monday",
+      "pasaran": "Pahing",
+      "weekdayNeptu": 4,
+      "pasaranNeptu": 9,
+      "neptu": 13,
+      "text": {
+        "en": "Born under the alignment of Senin Pahing, with neptu 13, this individual carries a quiet strength shaped by introspection and duality. Their spirit is attuned to the ebb and flow of life, often embodying a balance between patience and action. They possess a deep understanding of cycles, recognizing that growth often comes from stillness as much as movement. Though they may appear reserved, their inner world is rich with contemplation and empathy, making them a trusted confidant. Challenges are met with resilience, as they intuitively grasp the necessity of hardship in forging wisdom. Their path is one of gradual unfolding, where patience is not a weakness but a deliberate choice to honor the rhythms of existence. This person thrives when they allow their intuition to guide them, embracing both the light and shadow within their journey.",
+        "id": "Orang yang terlahir dengan weton Senin Pahing membawa ketajaman batin yang jarang ditemui. Neptu tiga belas mengalir dalam darahnya seperti sungai yang dalam—tenang di permukaan, namun penuh gejolak di dasarnya. Mereka sering kali menjadi penengah tanpa diminta, bijak tanpa menggurui, karena getaran hari Pasaran Pahing memberinya naluri halus untuk membaca ruang dan hati. Ada kesan misterius yang melekat, seolah menyimpan seribu cerita di balik senyumnya yang teduh. Namun, jangan tertipu oleh kesan tenangnya; di saat genting, mereka bisa bergerak cepat lantas menghilang bagai kabut, meninggalkan jejak kebijaksanaan yang meresap pelan. Hidupnya adalah tarian antara keheningan dan tindakan, antara merenung langit malam dan menyelami pusaran dunia."
+      }
+    },
+    "Tuesday Pon": {
+      "weekday": "Tuesday",
+      "pasaran": "Pon",
+      "weekdayNeptu": 3,
+      "pasaranNeptu": 7,
+      "neptu": 10,
+      "text": {
+        "en": "Those born on Selasa Pon carry a quiet strength, like water shaping stone—persistent yet yielding. With neptu 10, their path is one of steady balance, neither rushing nor hesitating, attuned to life’s subtle rhythms. They navigate the world with intuitive grace, their decisions often guided by an inner compass rather than loud external voices. Challenges may arise from their tendency to absorb too much, to bear burdens silently, but this same depth allows them to understand what others overlook. Their presence is a grounding force, a reminder that softness can be resilient. In relationships, they offer loyalty without demand, though they must learn to voice their own needs. Life asks them to trust their quiet wisdom, to let their currents flow without apology.",
+        "id": "Orang dengan weton Selasa Pon membawa neptu sepuluh, yang mencerminkan karakter kuat dan penuh keseimbangan. Mereka dikenal memiliki keteguhan hati yang luar biasa, mampu menghadapi tantangan dengan sikap tenang dan bijaksana. Kecerdasan mereka sering diimbangi dengan kepekaan terhadap lingkungan sekitar, membuat mereka mudah beradaptasi dan memahami kebutuhan orang lain. Meski terkadang terlihat pendiam, mereka memiliki kemampuan komunikasi yang efektif, terutama dalam situasi yang membutuhkan kedalaman pemikiran. Mereka cenderung menghargai harmoni dalam hidup, baik dalam hubungan pribadi maupun profesional, dan sering menjadi penengah dalam konflik. Meski tidak selalu menonjol, keberadaan mereka memberikan pengaruh yang mendalam dan berkelanjutan bagi orang-orang di sekitarnya."
+      }
+    },
+    "Wednesday Wage": {
+      "weekday": "Wednesday",
+      "pasaran": "Wage",
+      "weekdayNeptu": 7,
+      "pasaranNeptu": 4,
+      "neptu": 11,
+      "text": {
+        "en": "In the quiet embrace of Rabu Wage, a soul born to the rhythm of neptu 11 carries a duality of calm and intensity. Their spirit flows like water, adaptable yet persistent, shaped by the balance of Wednesday’s wisdom and Wage’s grounded energy. This individual often finds themselves drawn to introspection, seeking harmony in the ebb and flow of life’s challenges. They possess an innate ability to navigate uncertainty with grace, their intuition a guiding light. Yet, beneath their serene exterior lies a depth of emotion, a reservoir of passion that fuels their creativity and drive. Relationships are nurtured with care, though they may guard their vulnerabilities closely. This person thrives when they embrace their inner duality, finding strength in their ability to both endure and transform, like water carving its path through stone.",
+        "id": "Rabu Wage dengan neptu sebelas menggambarkan sosok yang penuh dinamika dan keteguhan. Mereka dikenal memiliki kecerdasan yang tajam, mampu melihat peluang di tengah kesulitan. Meski terkadang dihadapkan pada tantangan yang berat, mereka selalu bisa menemukan cara untuk bangkit kembali. Karakternya yang mandiri dan tegas membuat mereka sering menjadi panutan bagi orang sekitar. Namun, di balik ketegarannya, ada sisi hangat yang peka terhadap perasaan orang lain. Mereka menghargai harmoni dalam hubungan sosial dan selalu berusaha menjaga keseimbangan. Dengan kekuatan batin yang dalam, mereka mampu menavigasi kehidupan dengan bijaksana, menjadikan setiap langkah sebagai pelajaran berharga."
+      }
+    },
+    "Thursday Kliwon": {
+      "weekday": "Thursday",
+      "pasaran": "Kliwon",
+      "weekdayNeptu": 8,
+      "pasaranNeptu": 8,
+      "neptu": 16,
+      "text": {
+        "en": "In the intricate dance of Javanese cosmology, those born under the sign of Kamis Kliwon carry a spirit imbued with a quiet yet profound intensity. Their path is marked by a balance of introspection and action, as the energies of Thursday and Kliwon intertwine—Thursday’s clarity of purpose melding with Kliwon’s mystical depth. Neptu 16 suggests a harmonious blend of stability and adaptability, a life that flows like water, shaping itself to the contours of circumstance while retaining its essence. These individuals often possess an innate ability to navigate both the seen and unseen realms, drawing wisdom from intuition and experience alike. Their journey is one of subtle transformation, where inner growth reflects outward change, and where the mundane and sacred coexist in seamless unity. Patience and resilience are their allies, guiding them toward a quiet fulfillment that resonates deeply within their being.",
+        "id": "Di balik ketenangannya yang seperti langit Kamis sore, tersimpan api batin yang sulit dipadamkan. Orang ini berjalan di antara dua dunia: logika yang terang dan intuisi yang gelap, seimbang bagai neptu 16 yang menyelimutinya. Ada kedalaman dalam caranya memandang, seolah menyentuh lapisan makna yang tak terlihat oleh kebanyakan mata. Kliwon memberinya kepekaan terhadap yang tak kasatmata, sementara Kamis memberkatinya dengan kebijaksanaan praktis. Mereka yang dekat akan merasakan magnetisme aneh—daya tarik yang bukan berasal dari kata-kata, melainkan dari getaran keberadaan yang jarang ditemui. Dalam diamnya tersimpan ribuan pertanyaan, dalam bicaranya terpendam jawaban-jawaban yang tak terduga. Hidupnya adalah tarian halus antara misteri dan kejelasan, antara hasrat membara dan ketenangan yang dingin."
+      }
+    },
+    "Friday Legi": {
+      "weekday": "Friday",
+      "pasaran": "Legi",
+      "weekdayNeptu": 6,
+      "pasaranNeptu": 5,
+      "neptu": 11,
+      "text": {
+        "en": "Born under the gentle alignment of Jumat Legi, neptu eleven, you carry a spirit marked by balance and resilience. Your essence resonates with a harmonious blend of introspection and outward grace, like the quiet strength of water shaping its path. Fridays gifted you with a contemplative nature, while Legi imbues your presence with a soothing, magnetic charm. You navigate life with an intuitive understanding of both the seen and unseen, often finding solace in moments of stillness. Challenges arise, yet your inner calm allows you to adapt and flow, transforming obstacles into opportunities for growth. Your heart seeks connection, drawn to relationships that nurture and inspire. Trust in your ability to harmonize opposites, for your journey is one of steady evolution, guided by the quiet wisdom of your soul.",
+        "id": "Jumat Legi dengan neptu 11 menggambarkan seseorang yang memiliki keseimbangan antara ketenangan dan semangat hidup. Mereka cenderung memiliki aura yang menenangkan, mampu menjadi penengah dalam situasi tegang, namun juga memiliki energi yang mendorong mereka untuk terus bergerak maju. Kecerdasan emosional mereka tinggi, membuat mereka mudah memahami perasaan orang lain dan menciptakan harmoni dalam relasi. Meski terkadang dihadapkan pada tantangan yang memerlukan kesabaran, mereka selalu menemukan cara untuk melewatinya dengan kepala dingin. Karakter ini juga sering diasosiasikan dengan kreativitas dan kepekaan terhadap seni, menjadikan mereka individu yang mampu menghadirkan keindahan dalam kehidupan sehari-hari. Namun, penting bagi mereka untuk tetap menjaga keseimbangan antara memberi dan menerima, agar energi positif yang dimiliki tidak terkuras."
+      }
+    },
+    "Saturday Pahing": {
+      "weekday": "Saturday",
+      "pasaran": "Pahing",
+      "weekdayNeptu": 9,
+      "pasaranNeptu": 9,
+      "neptu": 18,
+      "text": {
+        "en": "This one moves through life with the quiet strength of flowing water, steady yet adaptable, their path shaped by unseen currents beneath the surface. Sabtu Pahing grants them depth—an intuitive understanding of life’s hidden rhythms, a sensitivity that others might overlook. With neptu 18, there’s a grounded resilience here, a balance between patience and quiet determination. They navigate the world with a watchful grace, absorbing more than they reveal, their actions often carrying more weight than their words. Challenges may come like shifting tides, but they know when to yield and when to stand firm, trusting the wisdom of their own inner timing. There’s a richness to their presence, an unspoken knowing—as if they’ve learned to listen not just to people, but to the spaces between.",
+        "id": "Sabtu Pahing dengan neptu 18 menggambarkan sosok yang memiliki keteguhan hati dan energi yang kuat, seperti aliran sungai yang tak pernah berhenti. Mereka cenderung memiliki intuisi tajam dan kemampuan untuk membaca situasi dengan bijak, layaknya pepohonan yang tumbuh kokoh menghadapi perubahan musim. Namun, terkadang ketegaran ini bisa berubah menjadi kekerasan jika tidak diimbangi dengan kelembutan dan empati. Dalam budaya Jawa, mereka dianggap sebagai individu yang membawa berkah sekaligus tantangan, sebab kekuatan mereka harus diarahkan dengan kesadaran penuh. Mereka diingatkan untuk selalu menjaga keseimbangan antara ambisi dan kerendahan hati, agar energi positifnya dapat mengalir harmonis, seperti cahaya matahari yang menerangi tanpa menghanguskan."
+      }
+    },
+    "Sunday Pon": {
+      "weekday": "Sunday",
+      "pasaran": "Pon",
+      "weekdayNeptu": 5,
+      "pasaranNeptu": 7,
+      "neptu": 12,
+      "text": {
+        "en": "In the quiet rhythm of Minggu Pon, where the neptu whispers twelve, there is a soul woven with duality—strength softened by introspection, ambition tempered by patience. This is one who walks with purpose yet pauses to feel the pulse of the world, finding meaning in both the grand and the subtle. Their path is lit by a steady inner flame, guiding them through life’s shifting tides with resilience and grace. They are attuned to the unseen, drawing wisdom from the spaces between words and the silence after laughter. Challenges are met not with haste but with thoughtful resolve, turning obstacles into stepping stones. Rooted in tradition yet open to change, they carry the warmth of connection and the quiet power of reflection. In their presence, life feels balanced, a dance of movement and stillness, action and pause.",
+        "id": "Orang dengan weton Minggu Pon sering kali dianggap memiliki aura yang kuat dan penuh kharisma, mampu menarik perhatian dengan ketenangan dan kebijaksanaannya. Mereka dikenal sebagai sosok yang penuh empati, selalu siap mendengarkan dan memberikan solusi bagi orang-orang di sekitar. Meski terkadang terkesan pendiam, keteguhan hati dan kecerdasan emosional mereka membuatnya dihormati dalam berbagai situasi. Mereka cenderung memiliki pendirian yang kokoh, namun tetap fleksibel dalam menghadapi perubahan. Kehidupan spiritual sering menjadi prioritas, menjadikan mereka sebagai pribadi yang selalu mencari makna mendalam dalam setiap langkah. Dengan neptu 12, mereka diyakini memiliki keberuntungan yang seimbang, mampu menghadapi tantangan dengan kesabaran dan optimisme. Mereka adalah penyeimbang dalam dinamika kehidupan, membawa harmoni dan kedamaian di tengah keragaman."
+      }
+    },
+    "Monday Wage": {
+      "weekday": "Monday",
+      "pasaran": "Wage",
+      "weekdayNeptu": 4,
+      "pasaranNeptu": 4,
+      "neptu": 8,
+      "text": {
+        "en": "In the quiet rhythm of Senin Wage, there is a soul who carries the essence of balance and introspection. Born under the gentle sway of this day, they navigate life with a thoughtful, deliberate pace, often seeking harmony in both inner and outer worlds. Their neptu of 8 reflects a duality—strength and sensitivity intertwined, like roots that anchor deeply yet stretch toward unseen horizons. Challenges may arise, but they approach them with a quiet resilience, drawing wisdom from moments of stillness. Their path is one of careful consideration, where intuition and practicality dance in tandem. Relationships are nurtured with sincerity, and their presence often brings a calming influence to those around them. In their journey, they find meaning in the subtle interplay of light and shadow, embracing life’s complexities with grace.",
+        "id": "Individu dengan weton Senin Wage memiliki neptu 8, yang menggambarkan harmoni dalam ketegangan antara sifat lembut dan kekuatan batin. Mereka sering kali dianggap sebagai sosok yang penuh kebijaksanaan, mampu menjaga keseimbangan dalam situasi sulit. Senin melambangkan awal yang tenang dan penuh harapan, sementara Wage membawa energi keteguhan dan ketekunan. Kombinasi ini menciptakan pribadi yang ulet namun tidak tergesa-gesa, selalu mencari makna di balik setiap langkah. Mereka cenderung memiliki intuisi yang tajam, mampu merasakan apa yang tersirat di balik permukaan. Meski kadang terlihat pendiam, mereka memiliki kemampuan luar biasa untuk mempengaruhi lingkungan sekitar dengan cara yang halus namun efektif. Dengan kecenderungan untuk memprioritaskan harmoni, mereka sering menjadi penengah dalam konflik, menawarkan solusi yang memadukan keberanian dan kelembutan."
+      }
+    },
+    "Tuesday Kliwon": {
+      "weekday": "Tuesday",
+      "pasaran": "Kliwon",
+      "weekdayNeptu": 3,
+      "pasaranNeptu": 8,
+      "neptu": 11,
+      "text": {
+        "en": "In the quiet interstice of Selasa Kliwon, a soul carrying neptu 11 emerges, embodying a duality of fluidity and depth. Their essence is shaped by the interplay of fire and water, a balance that fosters both intensity and adaptability. This individual thrives in moments of transformation, finding purpose in navigating life’s tides with grace and resilience. Their intuition is sharp, often sensing what lies beneath the surface, yet they are also driven by a fiery passion that propels them forward. Relationships are a cornerstone for them, as they seek harmony and understanding in their connections. Yet, their path is not without turbulence; they must learn to temper their emotions with wisdom, allowing their inner fire to illuminate rather than consume. Through introspection and balance, they find their strength, becoming a beacon of both warmth and depth.",
+        "id": "Orang yang terlahir dengan weton Selasa Kliwon membawa aura khas: tenang di permukaan namun penuh gejolak batin. Mereka sering kali menjadi penengah dalam konflik, bijak memilah kata, tapi sesekali menyimpan sikap keras kepala yang tak terduga. Ada kedalaman dalam cara mereka mencerna dunia—seperti air yang jernih tapi dalam, menyimpan misteri di dasarnya. Kecerdasan intuitifnya tajam, mampu menangkap hal-hal tersirat yang luput dari perhatian orang lain, meski terkadang terlalu larut dalam perenungan hingga terlihat melankolis. Dalam tradisi Jawa, mereka dianggap memiliki ketajaman batin yang harmonis dengan alam, namun perlu waspada agar kebijaksanaannya tidak terkikis oleh keraguan diri yang berlebihan. Kehidupan batinnya kaya, tapi justru itu yang kerap membuatnya terjebak antara realitas dan bayang-bayang pikiran sendiri."
+      }
+    },
+    "Wednesday Legi": {
+      "weekday": "Wednesday",
+      "pasaran": "Legi",
+      "weekdayNeptu": 7,
+      "pasaranNeptu": 5,
+      "neptu": 12,
+      "text": {
+        "en": "Rabu Legi, with its neptu of 12, whispers of a soul balanced between introspection and outward grace. Those born under this alignment often carry a serene demeanor, their presence like a calm river that nurtures life silently yet persistently. They possess an intuitive understanding of harmony, drawn to create equilibrium in their surroundings, whether through art, relationships, or thoughtful gestures. Yet, beneath this composed exterior lies a depth of emotion, a wellspring of sensitivity that fuels their empathy and creativity. Their path often involves navigating the delicate interplay between giving and receiving, learning to honor their own needs while extending kindness to others. Challenges may arise in moments of indecision, as their desire for balance can sometimes lead to hesitation, but their innate wisdom guides them toward clarity. Rabu Legi’s essence invites them to embrace both stillness and movement, finding beauty in the dance of duality.",
+        "id": "Orang yang terlahir di hari Rabu Legi membawa aura ketenangan yang dalam, seolah membawa kebijaksanaan purba dalam setiap langkahnya. Mereka sering kali menjadi penengah alami, mampu melihat kedua sisi dengan kejernihan yang langka. Ada keteguhan dalam karakternya, seperti akar pohon beringin yang kokoh namun tak mencolok, memberi keteduhan tanpa banyak bicara. Kecenderungannya merenung kadang membuatnya tampak melankolis, tetapi justru di situlah letak kedalaman pikirannya—seperti telaga jernih di tengah hutan yang menyimpan refleksi bulan purnama. Dalam tradisi Jawa, mereka dianggap membawa berkah ketenteraman, meski tak selalu menyadarinya sendiri. Cara mereka mencintai pun penuh kelembutan, seperti angin sepoi-sepoi yang membelai daun pisang di kala senja."
+      }
+    },
+    "Thursday Pahing": {
+      "weekday": "Thursday",
+      "pasaran": "Pahing",
+      "weekdayNeptu": 8,
+      "pasaranNeptu": 9,
+      "neptu": 17,
+      "text": {
+        "en": "Born under the auspices of Kamis Pahing, with a neptu of 17, this individual carries a spirit of balance and introspection, shaped by the convergence of Thursday’s guiding wisdom and Pahing’s grounding energy. Their path is marked by a deep sensitivity to the rhythms of life, often finding harmony in moments that others might overlook. They possess an innate ability to navigate both the seen and unseen, drawing strength from their inner reserves during times of uncertainty. Their journey is one of gradual growth, where patience and perseverance become their allies. While they may face challenges that test their resolve, their resilience lies in their capacity to adapt without losing their core essence. Relationships hold significance, as they thrive in connections that honor mutual understanding and shared purpose. Their legacy is woven through quiet acts of kindness and a profound respect for life’s cycles.",
+        "id": "Kamis Pahing dengan neptu tujuh belas menandai sosok yang penuh dinamika dan keteguhan. Mereka dikenal memiliki intuisi yang tajam, mampu merasakan getaran halus di sekitarnya. Karakternya sering kali mencerminkan keseimbangan antara kekuatan fisik dan kedalaman spiritual, membuatnya mampu menghadapi tantangan dengan ketenangan yang jarang tergoyahkan. Meski terkadang terlihat keras kepala, mereka memiliki hati yang lembut dan mudah berempati terhadap sesama. Dalam kehidupan sehari-hari, mereka cenderung mencari harmoni dan kebahagiaan sederhana, menjauhi hal-hal yang rumit. Namun, di balik kesederhanaan itu, tersimpan semangat juang yang tak mudah padam, selalu siap untuk melangkah maju. Mereka adalah pribadi yang menginspirasi, membawa kehangatan dan kejujuran dalam setiap interaksi."
+      }
+    },
+    "Friday Pon": {
+      "weekday": "Friday",
+      "pasaran": "Pon",
+      "weekdayNeptu": 6,
+      "pasaranNeptu": 7,
+      "neptu": 13,
+      "text": {
+        "en": "A person born on Jumat Pon carries the gentle resonance of Friday’s nurturing energy, softened by the introspective depth of Pon. Neptu 13 suggests a balance between earthly pragmatism and spiritual curiosity, a soul drawn to the quiet spaces where wisdom whispers. They often find themselves bridging worlds—harmonizing tradition with innovation, emotion with logic. Their path is one of subtle transformation, where challenges become opportunities to deepen their understanding of self and others. Compassion flows naturally, yet they may grapple with moments of inner doubt, as if the universe asks them to trust their intuition more deeply. Creativity thrives in their hands, whether through art, healing, or simply the way they weave meaning into everyday life. Their journey is not rushed but deliberate, a steady unfolding toward a purpose that feels both personal and universal.",
+        "id": "Orang dengan weton ini sering memancarkan aura misterius, seperti kabut pagi yang menyimpan rahasia. Mereka pembawa keseimbangan alami, meski kadang terasa kontradiktif—lembut namun teguh, bijak tapi penuh keingintahuan. Dalam diamnya tersimpan kedalaman pikiran yang kerap merenungkan hal-hal filosofis, seolah memegang kearifan zaman dulu yang hampir terlupakan. Namun, ada pula sisi melankolis yang mengikuti, bagai bayangan panjang di senja. Kehidupan sosialnya ibarat tari-tarian: kadang mendekat dengan hangat, kadang menjauh untuk merenung. Bakat alaminya terletak pada kemampuan memahami yang tak terucapkan, membaca ruang tanpa kata. Meski begitu, mereka perlu berhati-hati agar tidak terjebak dalam lingkaran keraguan diri, karena justru di situlah letak ujian terbesarnya."
+      }
+    },
+    "Saturday Wage": {
+      "weekday": "Saturday",
+      "pasaran": "Wage",
+      "weekdayNeptu": 9,
+      "pasaranNeptu": 4,
+      "neptu": 13,
+      "text": {
+        "en": "Those born on Sabtu Wage carry the quiet strength of the earth beneath a surface of gentle fluidity. Thirteen’s blend of stability and motion shapes them—rooted yet adaptable, deliberate in action but never rigid. They move through life with a calm pragmatism, their decisions weighted yet yielding, like water finding its path around stone. Challenges may arise when their natural patience meets haste, yet their resilience lies in knowing when to bend without breaking. Relationships flourish through their steady presence, though they must guard against absorbing others’ burdens as their own. There’s an artistry to their practicality, a way of turning necessity into something nearly poetic. Their path isn’t marked by sharp turns but by gradual shifts—each step a negotiation between endurance and change, between holding on and letting go.",
+        "id": "Orang dengan weton Sabtu Wage, yang memiliki neptu 13, sering diyakini sebagai pribadi yang penuh ketegasan dan kebijaksanaan. Mereka cenderung memiliki aura yang kuat, mampu memimpin dengan penuh tanggung jawab dan ketenangan. Meski terkadang terlihat keras, mereka sebenarnya memiliki hati yang lembut dan penuh empati terhadap sesama. Kehidupan mereka seperti roda yang berputar, penuh dinamika namun selalu menemukan keseimbangan. Mereka dianggap sebagai sosok yang mampu menghadapi tantangan dengan keberanian dan ketabahan, namun tetap menjunjung tinggi nilai-nilai harmonis dalam hubungan sosial. Dalam budaya Jawa, weton ini sering dikaitkan dengan energi yang kuat namun penuh kehati-hatian, seolah selalu mencari jalan terbaik untuk menyelesaikan masalah tanpa menimbulkan konflik. Mereka adalah cerminan dari kearifan dan keteguhan hati yang langka."
+      }
+    },
+    "Sunday Kliwon": {
+      "weekday": "Sunday",
+      "pasaran": "Kliwon",
+      "weekdayNeptu": 5,
+      "pasaranNeptu": 8,
+      "neptu": 13,
+      "text": {
+        "en": "In the gentle rhythm of Sunday Kliwon, there lies a soul attuned to the quiet whispers of intuition and the unseen currents of life. This individual carries a natural elegance, blending the grounded energy of earth with the fluidity of water, creating a presence that is both serene and magnetic. They often find themselves drawn to moments of introspection, where the boundaries between the mundane and the mystical blur. Their path is one of balance, navigating between tradition and innovation, often inspiring others through their quiet wisdom. Yet, there is a depth to them that remains elusive, a reservoir of emotions and insights they guard carefully. Life’s challenges are met with a calm resilience, as they trust in the cyclical nature of existence, finding beauty in both the seen and the unseen.",
+        "id": "Minggu Kliwon memancarkan aura unik dalam diri mereka, seperti senja yang menyimpan rahasia antara terang dan gelap. Lahir dengan neptu 13, mereka seringkali memancarkan daya tarik misterius yang sulit diabaikan. Ada kedalaman dalam cara mereka merenung, seolah setiap keputusan ditimbang bukan sekadar dengan logika, tapi juga dengan getar jiwa yang halus. Karisma alaminya bisa memancar dalam kesunyian maupun keramaian, membawa semacam ketenangan yang jarang ditemui. Namun, di balik ketenangan itu tersimpan api kreativitas dan intuisi yang tajam—seperti mampu membaca apa yang tak terucap. Mereka bukan tipe yang gegabah; setiap langkah seperti diukur dengan kesadaran penuh akan karma dan konsekuensi. Dalam tradisi Jawa, angka 13 bukanlah pertanda buruk, melainkan simbol keseimbangan antara dunia nyata dan yang tak kasatmata. Mereka punya bakat alami sebagai penjembatan dua alam itu, meski kerap kali harus berjuang melawan kesalahpahaman orang-orang yang tak mengerti kedalaman persepsi mereka."
+      }
+    },
+    "Monday Legi": {
+      "weekday": "Monday",
+      "pasaran": "Legi",
+      "weekdayNeptu": 4,
+      "pasaranNeptu": 5,
+      "neptu": 9,
+      "text": {
+        "en": "Those born on Senin Legi (Monday Legi) carry the quiet strength of water meeting earth—gentle yet persistent, flowing around obstacles with patient grace. Their neptu of 9 suggests a depth that others may overlook at first; emotions run like underground rivers, unseen but shaping the landscape of their choices. There’s an instinctive rhythm to their compassion, a willingness to pause and listen, as if Monday’s reflective energy lingers in their pauses. Yet Legi’s brightness tempers this, lending a lightness to their presence—they console without heaviness, adapt without resentment. Some might mistake their fluidity for indecision, but it is merely the wisdom of knowing when to yield. In Javanese tradition, such souls often become the unseen anchors, the ones who remember birthdays, who sense unspoken wounds, who heal by simply being steady. Their legacy is written in ripples, not monuments.",
+        "id": "Senin Legi, dengan neptu sembilan, membawa aura harmonis yang mengalir lembut dalam karakter seseorang. Mereka cenderung memiliki ketenangan yang memancar, seperti aliran sungai yang tenang namun penuh kekuatan. Kepribadiannya sering kali mencerminkan keseimbangan antara kesederhanaan dan kebijaksanaan, mampu menyesuaikan diri dengan berbagai situasi tanpa kehilangan jati diri. Mereka adalah pendengar yang baik, memiliki empati tinggi, dan sering menjadi sandaran bagi orang-orang di sekitarnya. Meski terlihat santai, mereka memiliki tekad yang kuat dan konsisten dalam mencapai tujuan. Kehidupan sosialnya biasanya diliputi oleh hubungan yang hangat dan tulus, karena mereka menghargai setiap ikatan sebagai anugerah. Senin Legi mengajarkan mereka untuk tetap rendah hati, namun tetap teguh dalam prinsip hidup yang dipegangnya."
+      }
+    },
+    "Tuesday Pahing": {
+      "weekday": "Tuesday",
+      "pasaran": "Pahing",
+      "weekdayNeptu": 3,
+      "pasaranNeptu": 9,
+      "neptu": 12,
+      "text": {
+        "en": "In the tapestry of Javanese cosmology, those born on Selasa Pahing carry a quiet yet profound energy, marked by the neptu of twelve. They are often seen as individuals who blend patience with determination, moving through life with a steady rhythm akin to the flow of a river. Their presence is grounding, offering comfort to those around them, yet they possess an inner strength that emerges when faced with challenges. Creativity and intuition shape their path, guiding them to solutions that others might overlook. They are contemplative, finding meaning in the subtle details of life, and their actions often reflect a deep respect for tradition and balance. Yet, they are not bound by the past; instead, they weave it into their present, creating a life that honors both roots and growth.",
+        "id": "Ia lahir di hari Selasa Pahing, membawa neptu dua belas yang konon mengalir dalam nadinya seperti sungai yang dalam tapi tenang. Wataknya sering kali memancarkan keteguhan bak karang di tepi pantai, tak mudah goyah oleh ombak, namun di balik itu tersimpan kedalaman perasaan yang jarang diungkap. Ada kearifan dalam caranya memandang hidup, seolah ia memahami bahwa setiap langkah harus diayun dengan kesadaran penuh, bukan karena kebetulan semata. Dalam tradisi Jawa, neptu sebesar itu dianggap membawa bekal kesabaran dan ketelitian—sifat yang membuatnya tak tergesa dalam mengambil keputusan, selalu mempertimbangkan dengan kepala dingin. Tapi jangan salah, di balik ketenangannya tersimpan api semangat yang membara, siap menyala ketika prinsipnya diusik. Ia adalah pengayom bagi yang membutuhkan, tapi tak segan menegur bila kebenaran diinjak."
+      }
+    },
+    "Wednesday Pon": {
+      "weekday": "Wednesday",
+      "pasaran": "Pon",
+      "weekdayNeptu": 7,
+      "pasaranNeptu": 7,
+      "neptu": 14,
+      "text": {
+        "en": "With Rabu Pon’s currents running through them, this one moves like water over stone—smooth yet persistent, carving their path with quiet determination. Their nature holds a duality: the clarity of Rabu’s intellect meets Pon’s grounding earth, making them both thoughtful and steady. They thrive in adaptation, sensing shifts before others do, yet their roots run deep enough to withstand storms. There’s an intuitive grace here, an ability to listen to life’s subtler rhythms, though at times they may overthink the flow instead of trusting it. Relationships mirror this balance—open-hearted but cautious, drawn to those who appreciate depth over dazzle. Their challenge lies in knowing when to bend and when to stand firm, for water and earth together can nurture growth or stir mud. Wisdom comes when they learn stillness within motion.",
+        "id": "Rabu Pon, neptu empat belas, membawa aura keseimbangan yang unik dalam diri pemiliknya. Mereka sering kali menjadi penengah alami, bijak menimbang sebelum bertindak, namun terkadang terselip keraguan di balik ketenangan itu. Kecerdasan intuisinya tajam, seperti mampu menangkap gelombang yang tak terlihat oleh orang lain, meski tak selalu mudah mengartikannya. Ada keteguhan dalam sikapnya, tapi juga keluwesan untuk menyesuaikan diri seperti air yang mengalir. Kekuatan mereka terletak pada kemampuan merangkul dualitas—antara logika dan rasa, antara kemandirian dan kerinduan akan kedekatan. Di balik kesan tenang, tersimpan api kreativitas yang menyala perlahan, menunggu momen tepat untuk berkobar."
+      }
+    },
+    "Thursday Wage": {
+      "weekday": "Thursday",
+      "pasaran": "Wage",
+      "weekdayNeptu": 8,
+      "pasaranNeptu": 4,
+      "neptu": 12,
+      "text": {
+        "en": "A person born on Kamis Wage carries a unique blend of introspection and resilience. The energy of this day reflects a balance between depth and adaptability, suggesting someone who navigates life’s currents with both caution and curiosity. Their neptu of 12 hints at a harmonious duality—thoughtful yet decisive, grounded yet open to change. They may find themselves drawn to quiet moments of reflection, seeking meaning in the subtle rhythms of existence. Yet, when challenges arise, their inner strength surfaces, allowing them to face obstacles with grace. Relationships hold significance for them, as they value connections that nurture their spirit and foster mutual growth. This individual thrives when they honor their intuition, allowing it to guide them through life’s ebbs and flows. Their journey is one of discovery, where wisdom is found in both stillness and action.",
+        "id": "Orang yang terlahir pada Kamis Wage membawa neptu 12, seperti aliran sungai yang dalam namun tenang. Karakternya sering kali memancarkan keteguhan hati dan kearifan, seolah membawa kebijaksanaan purba dalam setiap langkahnya. Meski terkesan pendiam, kata-katanya kerap menusuk tepat ke inti persoalan, ibarat pisau yang telah diasah halus. Ada magnetisme alami dalam caranya memimpin—bukan dengan teriakan, melainkan keteladanan yang tanpa disadari menggerakkan orang lain. Namun, di balik ketenangannya, tersimpan gejolak kreativitas yang kadang meluap dalam bentuk karya atau ide-ide tak terduga. Kehidupan emosionalnya seperti labirin; hanya mereka yang sabar bersedia menelusuri lorong-lorongnya. Dalam tradisi Jawa, kombinasi ini dianggap membawa berkah sekaligus tantangan, seperti wayang yang harus melewati kelam untuk menampilkan keindahan bayangannya di layar."
+      }
+    },
+    "Friday Kliwon": {
+      "weekday": "Friday",
+      "pasaran": "Kliwon",
+      "weekdayNeptu": 6,
+      "pasaranNeptu": 8,
+      "neptu": 14,
+      "text": {
+        "en": "Those born on Jumat Kliwon, with neptu 14, move through life with a quiet duality—spiritual depth woven into earthly magnetism. Fridays lend them a charm that draws others near, while Kliwon’s mysticism lingers beneath, an intuitive pull toward the unseen. They navigate the world with both grace and gravity, their presence balancing warmth and enigma. Some call it luck, but their path is shaped less by chance than by an instinct to harmonize opposites—tradition and modernity, solitude and connection. Their choices often carry a ripple effect, subtle yet profound, as if the universe conspires to amplify their whispers into echoes. Yet beneath the allure lies a contemplative soul, one that finds meaning in thresholds—dusk, liminal spaces, the pause between breath and speech. Life may test their resilience, but their quiet wisdom turns storms into sacred rain.",
+        "id": "Orang dengan weton Jumat Kliwon dan neptu 14 sering kali digambarkan sebagai sosok yang penuh keseimbangan, mengedepankan harmoni dalam setiap aspek kehidupan. Mereka memiliki kecenderungan untuk merenung dan mencari makna di balik setiap kejadian, menjadikan mereka sebagai individu yang bijaksana dan penuh empati. Kekuatan spiritual yang mereka miliki sering kali menjadi landasan dalam menghadapi tantangan hidup, sambil tetap menjaga kesederhanaan dan ketulusan hati. Meski terkadang dianggap misterius, mereka justru menjadi sumber ketenangan bagi orang-orang di sekitarnya. Dalam tradisi Jawa, energi Kliwon yang melekat pada mereka diyakini membawa aura mistis, namun juga menuntut tanggung jawab untuk menjaga keseimbangan alam dan sosial. Mereka adalah penjaga nilai-nilai luhur, yang terus berusaha menjalin hubungan baik dengan sesama dan lingkungan sekitar."
+      }
+    }
+  }
 }
