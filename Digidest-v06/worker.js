@@ -399,6 +399,11 @@ var PETUNGAN_FORMULAS = {
   }
 };
 var PETUNGAN_FORMULA_TYPES = Object.keys(PETUNGAN_FORMULAS);
+// Human-readable event names for AI prompts (never send the internal key).
+var PETUNGAN_EVENT_NAMES = {
+  en: { building_house: 'starting to build a house', moving_house_pancasuda: 'moving house', wedding_month: 'a wedding' },
+  id: { building_house: 'mulai membangun rumah', moving_house_pancasuda: 'pindah rumah', wedding_month: 'pernikahan' }
+};
 var PETUNGAN_ALL_TYPES = PETUNGAN_FORMULA_TYPES.concat(PETUNGAN_EVENT_TYPES);
 
 var HIJRI_FMT = null;
@@ -688,9 +693,10 @@ function buildWetonPrompt(type, data, lang) {
       ? 'Tulis bacaan hubungan untuk pasangan dengan kategori jodoh "' + data.category + '", yang bermakna: ' + data.meaning + ' Satu paragraf mengalir, 100-130 kata Bahasa Indonesia. Perluas makna ini saja, jangan menambahkan aturan baru.'
       : 'Write a relationship reading for a couple whose jodoh category is "' + data.category + '", meaning: ' + data.meaning + ' One flowing paragraph, 100-130 words. Elaborate only on this given meaning — do not introduce new rules or claims.';
   } else if (type === 'weton_goodday' && data.method === 'formula') {
+    var evName = PETUNGAN_EVENT_NAMES[isID ? 'id' : 'en'][data.event_type] || '';
     user = isID
-      ? 'Tulis panduan singkat tentang hasil petungan "' + data.category + '" untuk acara "' + data.event_type + '", yang bermakna: ' + data.category_meaning + ' Satu paragraf mengalir, 80-110 kata Bahasa Indonesia. Perluas makna ini saja, jangan menambahkan aturan baru, jangan menyebut tanggal, weton, atau wuku tertentu. Sebut ini sebagai tradisi, bukan kepastian.'
-      : 'Write a short good-day guidance note about the petungan result "' + data.category + '" for a "' + data.event_type + '" event, meaning: ' + data.category_meaning + ' One flowing paragraph, 80-110 words. Elaborate only on this meaning, introduce no new rules, and do not mention any specific date, weton or wuku. Frame it as tradition, not certainty.';
+      ? 'Tulis panduan singkat tentang hasil petungan "' + data.category + '" untuk ' + evName + ', yang bermakna: ' + data.category_meaning + ' Satu paragraf mengalir tanpa judul, 80-110 kata Bahasa Indonesia. Perluas makna ini saja, jangan menambahkan aturan baru, jangan menyebut tanggal, weton, atau wuku tertentu. Sebut ini sebagai tradisi, bukan kepastian.'
+      : 'Write a short good-day guidance note about the petungan result "' + data.category + '" for ' + evName + ', meaning: ' + data.category_meaning + ' One flowing paragraph with no title, 80-110 words. Elaborate only on this meaning, introduce no new rules, and do not mention any specific date, weton or wuku. Frame it as tradition, not certainty.';
   } else if (type === 'weton_goodday') {
     var verdict = data.recommended ? (isID ? 'hari yang baik' : 'a favorable day') : (isID ? 'hari yang perlu dipertimbangkan kembali' : 'a day worth reconsidering');
     // verified === false: this guidance is general traditional practice, not
@@ -1830,7 +1836,8 @@ async function handleWetonPetungan(req, env) {
   var outcomeKey = match.method === 'formula'
     ? 'f:' + match.category
     : (match.recommended ? 'good' : 'reconsider');
-  var cacheKey = 'v2:weton:goodday:' + lang + ':' + body.event_type + ':' + outcomeKey;
+  // Formula types use v3 (a v2 formula text was cached with a raw event key in it).
+  var cacheKey = (match.method === 'formula' ? 'v3' : 'v2') + ':weton:goodday:' + lang + ':' + body.event_type + ':' + outcomeKey;
   var cached = await kvGet(env.DIGIT_DESTINY_KV, cacheKey);
   if (cached) {
     return jsonResponse({ match: match, text: cached, fallback: false, cached: true });
@@ -1848,7 +1855,8 @@ async function handleWetonPetungan(req, env) {
   var text = (await aiRateLimited(req, env)) ? null : await callAI(env, prompt.system, prompt.user);
   text = stripMarkdown(text);
 
-  if (!text || !validateAIOutput(text) || /wuku/i.test(text)) {
+  // Reject wuku mentions, leaked internal keys (underscores) and title lines.
+  if (!text || !validateAIOutput(text) || /wuku|_/i.test(text) || /^[^\n]{0,90}\n/.test(text.trim())) {
     return jsonResponse({ match: match, text: fallbackText, fallback: true, cached: false });
   }
 

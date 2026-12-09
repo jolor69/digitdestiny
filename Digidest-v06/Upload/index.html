@@ -86,6 +86,8 @@
       <span class="site-nav-sep">·</span>
       <a class="site-nav-link" href="/guide-weton.html" id="navGuideWetonLink">Weton Guide</a>
       <span class="site-nav-sep">·</span>
+      <a class="site-nav-link" href="/today" id="navTodayLink">Today</a>
+      <span class="site-nav-sep">·</span>
       <a class="site-nav-link" href="/support.html" id="navSupportLink">Support Us</a>
     </div>
   </nav>
@@ -408,7 +410,10 @@
           <div class="compat-form">
             <span class="input-label" id="petunganEventLabelEl">Event type</span>
             <div class="compat-date-row">
-              <select class="date-select" id="petunganEventType" style="max-width:200px;">
+              <select class="date-select" id="petunganEventType" style="max-width:260px;">
+                <option value="wedding_month">Wedding month (Javanese month)</option>
+                <option value="building_house">Starting to build a house</option>
+                <option value="moving_house_pancasuda">Moving house (Pancasuda, your weton)</option>
                 <option value="wedding">Wedding</option>
                 <option value="moving_house">Moving House</option>
                 <option value="starting_business">Starting a Business</option>
@@ -418,6 +423,18 @@
               <button class="compat-submit-btn" id="petunganSubmitBtn">Check Date</button>
             </div>
             <div class="input-error" id="petunganError"></div>
+          </div>
+          <div class="petungan-cal" id="petunganCal">
+            <div class="cal-bar">
+              <span class="input-label" id="petunganCalTitle">Month at a glance</span>
+              <div class="cal-nav">
+                <button type="button" class="cal-arrow" id="petunganCalPrev" aria-label="Previous month">&#8249;</button>
+                <span class="cal-month" id="petunganCalMonthLabel" aria-live="polite"></span>
+                <button type="button" class="cal-arrow" id="petunganCalNext" aria-label="Next month">&#8250;</button>
+              </div>
+            </div>
+            <div class="cal-grid" id="petunganCalGrid"></div>
+            <div class="cal-foot"><span id="petunganCalLegend"></span><span id="petunganCalHint"></span></div>
           </div>
           <div class="compat-result" id="petunganResult">
             <div class="compat-score-label" id="petunganVerdictLabel"></div>

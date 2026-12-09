@@ -147,6 +147,14 @@ var T = {
     petunganGood: 'A favorable day',
     petunganReconsider: 'A day worth reconsidering',
     petunganSourceNote: 'Petungan guidance reflects general traditional practice and is not yet verified against a single primary text — treat it as a cultural reflection, not an authoritative rule.',
+    petunganFormulaNote: 'This rule is a calculation that popular Indonesian sources attribute to Primbon Betaljemur Adammakna; it has not been checked against the book itself. Javanese months are approximate near month boundaries. Treat it as a cultural reflection, not an authoritative rule.',
+    petunganNeedsBirth: 'This calculation uses your birth weton — reveal your number first.',
+    petunganCalTitle: 'Month at a glance',
+    petunganCalLegendGood: 'favorable',
+    petunganCalLegendBad: 'reconsider',
+    petunganCalHint: 'Tap a day to see its reading.',
+    weekdaysShort: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+    monthNames: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
     months: ['January','February','March','April','May','June','July','August','September','October','November','December']
   },
   id: {
@@ -270,6 +278,14 @@ var T = {
     petunganGood: 'Hari yang baik',
     petunganReconsider: 'Hari yang perlu dipertimbangkan kembali',
     petunganSourceNote: 'Panduan petungan mencerminkan kebiasaan tradisional secara umum dan belum diverifikasi terhadap satu sumber utama tertentu — anggap ini sebagai refleksi budaya, bukan aturan otoritatif.',
+    petunganFormulaNote: 'Aturan ini adalah perhitungan yang oleh sumber-sumber populer berbahasa Indonesia dikaitkan dengan Primbon Betaljemur Adammakna; belum dicek langsung terhadap kitabnya. Bulan Jawa bersifat perkiraan di sekitar pergantian bulan. Anggap ini sebagai refleksi budaya, bukan aturan otoritatif.',
+    petunganNeedsBirth: 'Perhitungan ini memakai weton kelahiranmu — ungkap angkamu dulu.',
+    petunganCalTitle: 'Sekilas sebulan',
+    petunganCalLegendGood: 'baik',
+    petunganCalLegendBad: 'pertimbangkan',
+    petunganCalHint: 'Ketuk tanggal untuk melihat bacaannya.',
+    weekdaysShort: ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'],
+    monthNames: ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'],
     months: ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember']
   }
 };
@@ -598,8 +614,100 @@ function resetZodiacSection() {
 }
 
 // ── WETON / PRIMBON ──
-var PETUNGAN_EVENT_LABELS_EN = { wedding: 'Wedding', moving_house: 'Moving House', starting_business: 'Starting a Business', travel: 'Travel' };
-var PETUNGAN_EVENT_LABELS_ID = { wedding: 'Pernikahan', moving_house: 'Pindah Rumah', starting_business: 'Membuka Usaha', travel: 'Perjalanan' };
+var PETUNGAN_EVENT_LABELS_EN = {
+  wedding_month: 'Wedding month (Javanese month)', building_house: 'Starting to build a house', moving_house_pancasuda: 'Moving house (Pancasuda, your weton)',
+  wedding: 'Wedding (general practice)', moving_house: 'Moving house (general practice)', starting_business: 'Starting a business (general practice)', travel: 'Travel (general practice)'
+};
+var PETUNGAN_EVENT_LABELS_ID = {
+  wedding_month: 'Bulan pernikahan (bulan Jawa)', building_house: 'Mulai membangun rumah', moving_house_pancasuda: 'Pindah rumah (Pancasuda, wetonmu)',
+  wedding: 'Pernikahan (kebiasaan umum)', moving_house: 'Pindah rumah (kebiasaan umum)', starting_business: 'Membuka usaha (kebiasaan umum)', travel: 'Perjalanan (kebiasaan umum)'
+};
+var PETUNGAN_FORMULA_TYPES = ['wedding_month', 'building_house', 'moving_house_pancasuda'];
+var JAVA_DAY_NAMES = { Sunday: 'Minggu', Monday: 'Senin', Tuesday: 'Selasa', Wednesday: 'Rabu', Thursday: 'Kamis', Friday: 'Jumat', Saturday: 'Sabtu' };
+function javaWeton(name) {
+  var p = String(name || '').split(' ');
+  return (JAVA_DAY_NAMES[p[0]] || p[0]) + ' ' + (p[1] || '');
+}
+
+// ── GOOD-DAY CALENDAR ──
+var petunganCalMonth = null; // 'YYYY-MM'
+function petunganNoteUpdate() {
+  var t = document.getElementById('petunganEventType').value;
+  document.getElementById('petunganSourceNote').textContent =
+    PETUNGAN_FORMULA_TYPES.indexOf(t) !== -1 ? S.petunganFormulaNote : S.petunganSourceNote;
+}
+function shiftMonth(ym, delta) {
+  var y = parseInt(ym.slice(0, 4), 10), m = parseInt(ym.slice(5, 7), 10) - 1 + delta;
+  y += Math.floor(m / 12); m = ((m % 12) + 12) % 12;
+  return y + '-' + (m < 9 ? '0' : '') + (m + 1);
+}
+function renderPetunganCalendar() {
+  var grid = document.getElementById('petunganCalGrid');
+  var label = document.getElementById('petunganCalMonthLabel');
+  var errorEl = document.getElementById('petunganError');
+  if (!grid) return;
+  if (!petunganCalMonth) {
+    var now = new Date();
+    petunganCalMonth = now.getFullYear() + '-' + (now.getMonth() < 9 ? '0' : '') + (now.getMonth() + 1);
+  }
+  var eventType = document.getElementById('petunganEventType').value;
+  var ym = petunganCalMonth;
+  label.textContent = S.monthNames[parseInt(ym.slice(5, 7), 10) - 1] + ' ' + ym.slice(0, 4);
+  document.getElementById('petunganCalTitle').textContent = S.petunganCalTitle;
+  document.getElementById('petunganCalHint').textContent = S.petunganCalHint;
+  document.getElementById('petunganCalLegend').innerHTML =
+    '<span class="cal-dot good"></span>' + S.petunganCalLegendGood + ' <span class="cal-dot bad"></span>' + S.petunganCalLegendBad;
+  petunganNoteUpdate();
+  if (eventType === 'moving_house_pancasuda' && !state.birthDate) {
+    grid.replaceChildren();
+    errorEl.textContent = S.petunganNeedsBirth;
+    return;
+  }
+  fetch(API_BASE + '/api/weton/calendar', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ event_type: eventType, month: ym, birth_date: state.birthDate, lang: lang })
+  })
+  .then(function(res) { return res.json(); })
+  .then(function(data) {
+    if (data.error || ym !== petunganCalMonth) return;
+    grid.replaceChildren();
+    for (var h = 0; h < 7; h++) {
+      var hd = document.createElement('div');
+      hd.className = 'cal-head';
+      hd.textContent = S.weekdaysShort[h];
+      grid.appendChild(hd);
+    }
+    for (var b = 0; b < data.first_weekday; b++) {
+      var blank = document.createElement('div');
+      blank.className = 'cal-blank';
+      grid.appendChild(blank);
+    }
+    var selected = document.getElementById('petunganEventDate').value;
+    data.days.forEach(function(d) {
+      var cell = document.createElement('button');
+      cell.type = 'button';
+      cell.className = 'cal-day ' + (d.recommended ? 'good' : 'bad') + (d.date === selected ? ' selected' : '');
+      var pasaran = d.weton_name.split(' ')[1] || '';
+      var title = javaWeton(d.weton_name) + ' · neptu ' + d.neptu + (d.category ? ' · ' + d.category : '') +
+        (d.javanese_month ? ' · ' + d.javanese_month : '') + ' · ' + (d.recommended ? S.petunganCalLegendGood : S.petunganCalLegendBad);
+      cell.title = title;
+      cell.setAttribute('aria-label', d.date + ', ' + title);
+      var num = document.createElement('span'); num.className = 'cal-num'; num.textContent = parseInt(d.date.slice(8), 10);
+      var pas = document.createElement('span'); pas.className = 'cal-pas'; pas.textContent = pasaran;
+      cell.appendChild(num); cell.appendChild(pas);
+      cell.addEventListener('click', function() {
+        document.getElementById('petunganEventDate').value = d.date;
+        var prev = grid.querySelector('.cal-day.selected');
+        if (prev) prev.classList.remove('selected');
+        cell.classList.add('selected');
+        onPetunganSubmit();
+      });
+      grid.appendChild(cell);
+    });
+  })
+  .catch(function() { errorEl.textContent = S.errConn; });
+}
 
 function fetchWetonReading() {
   if (!state.birthDate) return;
@@ -623,6 +731,7 @@ function fetchWetonReading() {
   for (var oi = 0; oi < opts.length; oi++) {
     opts[oi].textContent = eventLabels[opts[oi].value] || opts[oi].value;
   }
+  renderPetunganCalendar();
 
   var readingEl = document.getElementById('wetonReading');
   readingEl.innerHTML = '';
@@ -713,16 +822,32 @@ function onPetunganSubmit() {
     return;
   }
 
+  if (eventType === 'moving_house_pancasuda' && !state.birthDate) {
+    errorEl.textContent = S.petunganNeedsBirth;
+    return;
+  }
+
+  // Keep the calendar on the month of the chosen date.
+  var chosenMonth = eventDate.slice(0, 7);
+  if (chosenMonth !== petunganCalMonth) { petunganCalMonth = chosenMonth; renderPetunganCalendar(); }
+
   fetch(API_BASE + '/api/weton/petungan', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ event_type: eventType, event_date: eventDate, lang: lang })
+    body: JSON.stringify({ event_type: eventType, event_date: eventDate, birth_date: state.birthDate, lang: lang })
   })
   .then(function(res) { return res.json(); })
   .then(function(data) {
     if (data.error) { errorEl.textContent = S.errGeneral; return; }
-    document.getElementById('petunganVerdictLabel').textContent =
-      data.match.recommended ? S.petunganGood : S.petunganReconsider;
+    var m = data.match;
+    var verdict = m.recommended ? S.petunganGood : S.petunganReconsider;
+    var detail = javaWeton(m.weton_name) + ' · neptu ' + m.neptu;
+    if (m.method === 'formula' && m.event_type === 'moving_house_pancasuda') {
+      detail = javaWeton(m.birth_weton) + ' (' + m.birth_neptu + ') + ' + javaWeton(m.weton_name) + ' (' + m.neptu + ') = ' + m.total;
+    }
+    if (m.method === 'formula') detail += ' → ' + m.category;
+    else if (m.javanese_month) detail += ' · ' + m.javanese_month;
+    document.getElementById('petunganVerdictLabel').textContent = verdict + ' — ' + detail;
     document.getElementById('petunganText').textContent = data.text;
     document.getElementById('petunganResult').classList.add('visible');
   })
@@ -859,6 +984,7 @@ function init() {
   document.getElementById('navGuideNumLink').textContent = S.footerGuideNumLink;
   document.getElementById('navGuideZodiacLink').textContent = S.footerGuideZodiacLink;
   document.getElementById('navGuideWetonLink').textContent = S.footerGuideWetonLink;
+  document.getElementById('navTodayLink').textContent = lang === 'id' ? 'Hari Ini' : 'Today';
   document.getElementById('navSupportLink').textContent = S.footerSupportLink;
   document.getElementById('tabLifePathLabel').textContent  = S.tabLifePath;
   document.getElementById('tabZodiacLabel').textContent    = S.tabZodiac;
@@ -908,6 +1034,13 @@ function init() {
   document.getElementById('wetonTimeSubmitBtn').addEventListener('click', onWetonTimeSubmit);
   document.getElementById('jodohSubmitBtn').addEventListener('click', onJodohSubmit);
   document.getElementById('petunganSubmitBtn').addEventListener('click', onPetunganSubmit);
+  document.getElementById('petunganEventType').addEventListener('change', function() {
+    document.getElementById('petunganResult').classList.remove('visible');
+    document.getElementById('petunganError').textContent = '';
+    renderPetunganCalendar();
+  });
+  document.getElementById('petunganCalPrev').addEventListener('click', function() { petunganCalMonth = shiftMonth(petunganCalMonth, -1); renderPetunganCalendar(); });
+  document.getElementById('petunganCalNext').addEventListener('click', function() { petunganCalMonth = shiftMonth(petunganCalMonth, 1); renderPetunganCalendar(); });
 
   document.getElementById('heroCta').addEventListener('click', function() {
     appSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -1118,6 +1251,7 @@ function onReveal() {
       state.number    = data.number;
       state.archetype = data.archetype || ARCHETYPES[data.number];
       state.birthDate = isoDate;
+      try { localStorage.setItem('dd_today_number', String(data.number)); } catch (e) {}
       state.readings  = {};
       state.readingsLoaded = 0;
 
