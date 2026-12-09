@@ -22,6 +22,12 @@ var ARCHETYPES = {
   8: 'The Achiever',
   9: 'The Humanitarian'
 };
+// Same Indonesian names as the web app (Upload/app.js ARCHETYPES_ID).
+var ARCHETYPES_ID = {
+  1: 'Sang Pemimpin', 2: 'Sang Pendamai', 3: 'Sang Pencipta', 4: 'Sang Pembangun', 5: 'Sang Penjelajah',
+  6: 'Sang Pengasuh', 7: 'Sang Pencari', 8: 'Sang Pencapai', 9: 'Sang Humanis'
+};
+function archetypeName(n, lang) { return (lang === 'id' ? ARCHETYPES_ID : ARCHETYPES)[n]; }
 
 var READING_TYPES = ['core', 'strengths', 'shadow', 'love_work'];
 
@@ -1041,7 +1047,8 @@ async function handleCalculate(req, env) {
     digits: result.digits,
     steps: result.steps,
     number: result.number,
-    archetype: ARCHETYPES[result.number]
+    archetype: ARCHETYPES[result.number],
+    archetype_id: ARCHETYPES_ID[result.number]
   });
 }
 
@@ -1463,7 +1470,7 @@ async function processTelegramMessage(chatId, text, env, message, ctx) {
     sub = Object.assign({}, sub || {}, { chat_id: chatId, number: calc.number, birth_date: sd, lang: lang, active: true,
       subscribed_at: (sub && sub.subscribed_at) || new Date().toISOString() });
     await saveSub(env, sub);
-    await send(fill(S.saved, { n: calc.number, arch: ARCHETYPES[calc.number], weton: lang === 'id' ? javaWetonName(w0) : w0.weton_name + ' / ' + javaWetonName(w0), neptu: w0.neptu }));
+    await send(fill(S.saved, { n: calc.number, arch: archetypeName(calc.number, lang), weton: lang === 'id' ? javaWetonName(w0) : w0.weton_name + ' / ' + javaWetonName(w0), neptu: w0.neptu }));
 
   } else if (cmd === 'help' || cmd === 'menu' || cmd === 'bantuan') {
     await send(S.help);
@@ -1476,9 +1483,9 @@ async function processTelegramMessage(chatId, text, env, message, ctx) {
 
   } else if (cmd === 'myprofile' || cmd === 'profile' || cmd === 'profil') {
     if (!sub || !sub.number) { await send(S.needBirth); return; }
-    if (!birth) { await send(fill(S.profileOld, { n: sub.number, arch: ARCHETYPES[sub.number] })); return; }
+    if (!birth) { await send(fill(S.profileOld, { n: sub.number, arch: archetypeName(sub.number, lang) })); return; }
     var pw = calculateWeton(birth), z = zodiacFor(birth, lang);
-    await send(fill(S.profile, { date: birth, n: sub.number, arch: ARCHETYPES[sub.number], weton: javaWetonName(pw), neptu: pw.neptu,
+    await send(fill(S.profile, { date: birth, n: sub.number, arch: archetypeName(sub.number, lang), weton: javaWetonName(pw), neptu: pw.neptu,
       zodiac: lang === 'id' ? z.animal + ' ' + z.element : z.element + ' ' + z.animal, daily: sub.active ? 'on' : 'off' }));
 
   } else if (cmd === 'number' || cmd === 'lifepath' || cmd === 'angka') {
@@ -1487,7 +1494,7 @@ async function processTelegramMessage(chatId, text, env, message, ctx) {
     var num = nd ? calculateNumber(nd) : (sub && sub.number ? { number: sub.number, steps: [] } : null);
     if (!num) { await send(S.needBirth); return; }
     var core = await cachedReading(env, num.number, 'core', lang);
-    await send(fill(S.lifePath, { n: num.number, arch: ARCHETYPES[num.number], steps: num.steps.length ? num.steps.join('\n') : '', text: core }));
+    await send(fill(S.lifePath, { n: num.number, arch: archetypeName(num.number, lang), steps: num.steps.length ? num.steps.join('\n') : '', text: core }));
 
   } else if (cmd === 'reading' || cmd === 'bacaan') {
     var rn = sub && sub.number;
@@ -1495,7 +1502,7 @@ async function processTelegramMessage(chatId, text, env, message, ctx) {
     var rt = TG_READING_ALIASES[words[0]];
     if (!rt) { await send(S.readingUsage); return; }
     var rtext = await cachedReading(env, rn, rt, lang);
-    await send('Life Path ' + rn + ' · ' + S.readingHead[rt] + '\n\n' + rtext);
+    await send((lang === 'id' ? 'Jalur Hidup ' : 'Life Path ') + rn + ' · ' + S.readingHead[rt] + '\n\n' + rtext);
 
   } else if (cmd === 'zodiac' || cmd === 'zodiak' || cmd === 'shio') {
     var zd = personDate();
@@ -2361,7 +2368,7 @@ function dateFacts(ds, birthDate) {
   var wedding = evaluatePetungan('wedding_month', ds, null, 'en');
   var lines = [
     ds + ' (' + w.weekday + '):',
-    '  as a birth date: Life Path ' + lp.number + ' (' + ARCHETYPES[lp.number] + '); digits ' + lp.steps.join(' -> ') +
+    '  as a birth date: Life Path ' + lp.number + ' (' + ARCHETYPES[lp.number] + ' / Indonesian: ' + ARCHETYPES_ID[lp.number] + '); digits ' + lp.steps.join(' -> ') +
       '; Chinese zodiac by Gregorian year ' + ZODIAC_ELEMENTS[Math.floor(mod(y - 1984, 10) / 2)] + ' ' + ZODIAC_ANIMALS[mod(y - 2020, 12)] +
       ' (if born in Jan/early Feb it may be the previous year\'s animal)',
     '  weton ' + (WEEKDAY_JAVA[w.weekday] || w.weekday) + ' ' + w.pasaran + ' (' + w.weton_name + '), neptu ' + w.weekday_neptu + ' + ' + w.pasaran_neptu + ' = ' + w.neptu + ', wuku ' + w.wuku +

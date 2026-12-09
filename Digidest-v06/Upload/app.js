@@ -1250,7 +1250,7 @@ function onReveal() {
     // API response ready — now play ritual THEN show result
     showRitual(data.number, function() {
       state.number    = data.number;
-      state.archetype = data.archetype || ARCHETYPES[data.number];
+      state.archetype = ARCHETYPES[data.number] || data.archetype;
       state.birthDate = isoDate;
       try { localStorage.setItem('dd_today_number', String(data.number)); } catch (e) {}
       state.readings  = {};
@@ -1284,7 +1284,7 @@ function onReveal() {
 // ── NUMBER SECTION ──
 function renderNumberSection(data) {
   numberDigit.textContent = data.number;
-  numberArchetype.textContent = data.archetype || ARCHETYPES[data.number];
+  numberArchetype.textContent = ARCHETYPES[data.number] || data.archetype;
 
   var parts = data.birth_date.split('-');
   numberDateLabel.textContent = parseInt(parts[2], 10) + ' ' +
@@ -1571,7 +1571,7 @@ function renderProfilesStrip() {
 
 function loadProfile(profile) {
   state.number    = profile.number;
-  state.archetype = profile.archetype;
+  state.archetype = ARCHETYPES[profile.number] || profile.archetype;
   state.birthDate = profile.birth_date;
   state.currentProfileId = profile.id;
   state.readings  = {};
