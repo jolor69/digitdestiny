@@ -58,7 +58,7 @@ Formula types (from popular Indonesian sources citing Primbon Betaljemur Adammak
 - Moving house (Pancasuda): (person's birth neptu + moving day's neptu) mod 5 -> 1 Sri, 2 Lungguh, 3 Gedhong favorable; 4 Lara, 0 Pati reconsider. Needs the user's birth date.
 - Wedding month: Javanese months Suro, Mulud, Poso, Apit are traditionally avoided (months approximated from the Umm al-Qura Hijri calendar).
 General-practice types (not attributable to a single text): wedding (Legi, Kliwon), moving house (Pon, Wage), starting a business (Legi, Pahing), travel (Pahing, Pon) — pasaran lists.
-JODOH: total neptu of both people mod 8 -> 1 Pegat, 2 Ratu, 3 Jodoh, 4 Topo, 5 Tinari, 6 Padu, 7 Sujanan, 0 Pesthi.`;
+JODOH: total neptu of both people mod 8 -> 1 Pegat, 2 Ratu, 3 Jodoh, 4 Topo, 5 Tinari, 6 Padu, 7 Sujanan, 0 Pesthi. Sources for this ÷8 table: detikJateng articles (Ratu, Topo, Sujanan). KapanLagi (2024) is NOT a source for it: KapanLagi describes a different ÷7 method (Wasesa Segara … Lebu Katiup Angin) that it attributes to Betaljemur Adammakna; the app does not use the ÷7 method.`;
 
 let out = OVERVIEW + '\n\n';
 for (const [file, title] of PAGES) {
