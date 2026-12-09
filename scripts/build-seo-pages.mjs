@@ -333,7 +333,8 @@ for (const lang of LANGS) {
 
 // sitemap
 const today = new Date().toISOString().slice(0, 10);
-const staticPages = ['/', '/guide-numerology.html', '/guide-zodiac.html', '/guide-weton.html', '/technology.html', '/support.html'];
+// Extensionless: Pages 308-redirects *.html to these.
+const staticPages = ['/', '/guide-numerology', '/guide-zodiac', '/guide-weton', '/technology', '/support'];
 const entry = (loc, extra = '') => `  <url>\n    <loc>${SITE}${loc}</loc>\n    <lastmod>${today}</lastmod>${extra}\n  </url>`;
 const alt = (u) => {
   const en = u.lang === 'en' ? u.path : u.alt;
