@@ -641,6 +641,47 @@ function validateAIOutput(text) {
   return true;
 }
 
+// Weton character readings are cached per weton and served to everyone with
+// that weton, so a bad one sticks. Reject a reading if it mentions wuku (210-day
+// cycle, not part of the cache key) or if any "<Word> <Pasaran>" pair names a
+// day other than the expected one (the AI has invented "Wetonday Legi",
+// "Kamariah Pahing").
+var PASARAN_RE = /([A-Za-z'’]+)\s+(Legi|Pahing|Pon|Wage|Kliwon)\b/g;
+var WEEKDAY_ALIASES = {
+  Sunday: ['sunday', 'minggu', 'ahad', 'akad'],
+  Monday: ['monday', 'senin', 'senen'],
+  Tuesday: ['tuesday', 'selasa', 'seloso'],
+  Wednesday: ['wednesday', 'rabu', 'rebo'],
+  Thursday: ['thursday', 'kamis', 'kemis'],
+  Friday: ['friday', 'jumat', "jum'at", 'jum’at', 'jemuwah'],
+  Saturday: ['saturday', 'sabtu', 'setu']
+};
+// Lower-case words that may legitimately precede a pasaran name.
+var PASARAN_PREFIX_OK = ['pasaran', 'neptu', 'weton', 'hari', 'day', 'the', 'and', 'dan', 'of', 'or', 'atau', 'malam', 'night', 'with', 'dengan', 'its', 'is', 'as', 'in', 'di', 'from', 'dari', 'yaitu', 'adalah', 'energy', 'energi'];
+
+function validateWetonReading(text, wetonName) {
+  if (!validateAIOutput(text)) return false;
+  if (/wuku/i.test(text)) return false;
+  var parts = String(wetonName || '').split(' ');
+  var dayOk = WEEKDAY_ALIASES[parts[0]];
+  var pasaran = parts[1];
+  if (!dayOk || !pasaran) return false;
+  var m;
+  PASARAN_RE.lastIndex = 0;
+  while ((m = PASARAN_RE.exec(text)) !== null) {
+    var prev = m[1].toLowerCase();
+    if (dayOk.indexOf(prev) !== -1) {
+      if (m[2] !== pasaran) return false;          // right day, wrong pasaran
+      continue;
+    }
+    var isOtherDay = Object.keys(WEEKDAY_ALIASES).some(function(d) { return WEEKDAY_ALIASES[d].indexOf(prev) !== -1; });
+    if (isOtherDay) return false;                   // wrong day
+    if (PASARAN_PREFIX_OK.indexOf(prev) !== -1) continue;
+    if (m[1][0] === m[1][0].toUpperCase()) return false; // invented capitalised name
+  }
+  return true;
+}
+
 function extractCompatScore(text) {
   var match = text.match(/^SCORE:\s*(\d+)/im);
   var score = match ? parseInt(match[1], 10) : 50;
@@ -1408,11 +1449,11 @@ async function handleWarm(req, env) {
           var wetonPrompt = buildWetonPrompt('weton_character', wetonData, wlang2);
           var wetonText = await callAI(env, wetonPrompt.system, wetonPrompt.user);
           wetonText = stripMarkdown(wetonText);
-          if (wetonText && validateAIOutput(wetonText)) {
+          if (wetonText && validateWetonReading(wetonText, wetonName)) {
             await kvSet(env.DIGIT_DESTINY_KV, wetonKey, wetonText);
             results.push({ key: wetonKey, status: 'generated' });
           } else {
-            results.push({ key: wetonKey, status: 'ai_failed' });
+            results.push({ key: wetonKey, status: 'rejected_or_failed' });
           }
         }
       }
@@ -1606,7 +1647,7 @@ async function handleWetonReading(req, env) {
   var text = (await aiRateLimited(req, env)) ? null : await callAI(env, prompt.system, prompt.user);
   text = stripMarkdown(text);
 
-  if (!text || !validateAIOutput(text)) {
+  if (!text || !validateWetonReading(text, weton.weton_name)) {
     return jsonResponse({ weton: weton, text: getWetonCharacterFallback(weton.neptu), fallback: true, cached: false });
   }
 
