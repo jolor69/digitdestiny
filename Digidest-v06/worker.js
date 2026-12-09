@@ -2,6 +2,7 @@
 // Routes: /api/calculate  /api/reading  /api/compatibility  /api/daily/:number
 //         /api/telegram/webhook  /api/warm  /api/hero  /api/synthesis
 //         /api/weton/calculate  /api/weton/reading  /api/weton/jodoh  /api/weton/petungan
+//         /api/weton/calendar  /api/today
 //         /api/donate/stripe/checkout  /api/donate/stripe/webhook  /api/donate/paypal/log
 //         /api/donate/mayar/checkout  /api/donate/mayar/status
 // Cron:   0 1 * * * daily insight push, 0 0 * * * hero rotation cursor
@@ -350,6 +351,121 @@ var PETUNGAN = {
 
 var PETUNGAN_EVENT_TYPES = ['wedding', 'moving_house', 'starting_business', 'travel'];
 
+// Formula-based petungan (added 2026-12-09). Unlike the placeholder lists
+// above, each rule here is a calculation that popular Indonesian sources
+// attribute to Primbon Betaljemur Adammakna, and each was checked against
+// that source's own worked example. The book itself was NOT consulted, so
+// these are labelled "from secondary sources" everywhere (method: 'formula').
+// Sources (2026-12-09):
+//   building_house — betaljemuradamakna.blogspot.com/2016/04/menentukan-hari-memulai-membuat-rumah.html
+//     (cites book p.136/140, "Miwiti ngadani gawe omah") and detik.com/properti d-7788478.
+//     (day neptu + pasaran neptu) mod 4: 1 Guru, 2 Ratu good; 3 Rogoh, 0 Sempoyong avoid.
+//     Example: Senin Pahing 4+9=13 -> 1 Guru.
+//   moving_house_pancasuda — agebuah.blogspot.com/2015/02/hari-baik-bepergian.html ("Pancasuda").
+//     (mover's birth neptu + moving day's neptu) mod 5: 1 Sri, 2 Lungguh, 3 Gedhong good;
+//     4 Lara, 0 Pati avoid. The source sums both spouses; we use the one birth date we have.
+//     Example: 36 + Selasa Wage (7) = 43 -> 3 Gedhong; all 21 listed good days check out.
+//   wedding_month — betaljemuradamakna.blogspot.com/2016/04/cara-mencari-hari-baik-untuk-keperluan.html
+//     (cites book pp.8-21) and agebuah: Suro, Mulud, Poso and Apit (Dulkaidah) are avoided
+//     for weddings; both sources agree on these four. Javanese months are approximated with
+//     the Umm al-Qura Hijri calendar, which can differ by a day or two at month boundaries.
+var JAVANESE_MONTHS = ['Suro', 'Sapar', 'Mulud', 'Bakda Mulud', 'Jumadil Awal', 'Jumadil Akhir', 'Rejeb', 'Ruwah', 'Poso', 'Syawal', 'Apit', 'Besar'];
+
+var PETUNGAN_FORMULAS = {
+  building_house: {
+    needsBirth: false,
+    divisor: 4,
+    categories: {
+      1: { name: 'Guru', good: true, en: 'Guru: the house becomes a place others turn to for counsel; respected, provided for, kept from misfortune.', id: 'Guru: rumah menjadi tempat orang bertanya, berwibawa, mudah sandang pangan, jauh dari bencana.' },
+      2: { name: 'Ratu', good: true, en: 'Ratu: the household is respected and well provided for, kept from misfortune.', id: 'Ratu: penghuni disegani, jauh dari bencana, banyak rezeki.' },
+      3: { name: 'Rogoh', good: false, en: 'Rogoh: traditionally associated with theft and loss for the household.', id: 'Rogoh: secara tradisional dikaitkan dengan kecurian dan kehilangan.' },
+      0: { name: 'Sempoyong', good: false, en: 'Sempoyong: traditionally associated with illness or hardship for those who live there.', id: 'Sempoyong: secara tradisional dikaitkan dengan penghuni yang sakit atau susah.' }
+    }
+  },
+  moving_house_pancasuda: {
+    needsBirth: true,
+    divisor: 5,
+    categories: {
+      1: { name: 'Sri', good: true, en: 'Sri: abundant fortune and livelihood.', id: 'Sri: rezeki melimpah.' },
+      2: { name: 'Lungguh', good: true, en: 'Lungguh: rising standing and respect.', id: 'Lungguh: derajat yang luhur.' },
+      3: { name: 'Gedhong', good: true, en: 'Gedhong: wealth and possessions.', id: 'Gedhong: kekayaan dan harta benda.' },
+      4: { name: 'Lara', good: false, en: 'Lara: traditionally associated with hardship and illness.', id: 'Lara: secara tradisional dikaitkan dengan penderitaan dan penyakit.' },
+      0: { name: 'Pati', good: false, en: 'Pati: traditionally associated with loss, of a person or of a livelihood.', id: 'Pati: secara tradisional dikaitkan dengan kehilangan, orang maupun mata pencaharian.' }
+    }
+  },
+  wedding_month: {
+    needsBirth: false,
+    avoidMonths: ['Suro', 'Mulud', 'Poso', 'Apit']
+  }
+};
+var PETUNGAN_FORMULA_TYPES = Object.keys(PETUNGAN_FORMULAS);
+var PETUNGAN_ALL_TYPES = PETUNGAN_FORMULA_TYPES.concat(PETUNGAN_EVENT_TYPES);
+
+var HIJRI_FMT = null;
+// Javanese month (approximate) for a YYYY-MM-DD date, via the Umm al-Qura calendar.
+function getJavaneseMonth(dateStr) {
+  try {
+    if (!HIJRI_FMT) HIJRI_FMT = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { timeZone: 'UTC', day: 'numeric', month: 'numeric', year: 'numeric' });
+    var parts = HIJRI_FMT.formatToParts(new Date(dateStr + 'T12:00:00Z'));
+    var m = 0, d = 0;
+    for (var i = 0; i < parts.length; i++) {
+      if (parts[i].type === 'month') m = parseInt(parts[i].value, 10);
+      if (parts[i].type === 'day') d = parseInt(parts[i].value, 10);
+    }
+    if (m < 1 || m > 12) return null;
+    return { name: JAVANESE_MONTHS[m - 1], index: m, day: d };
+  } catch (e) { return null; }
+}
+
+// Evaluates one date for any event type. Returns the same core shape as
+// matchPetungan() plus method/category fields, or null for an unknown type.
+function evaluatePetungan(eventType, dateStr, birthDate, lang) {
+  var f = PETUNGAN_FORMULAS[eventType];
+  if (!f) {
+    var legacy = matchPetungan(eventType, dateStr);
+    if (legacy) { legacy.method = 'placeholder'; legacy.neptu = calculateWeton(dateStr).neptu; }
+    return legacy;
+  }
+  var w = calculateWeton(dateStr);
+  var jm = getJavaneseMonth(dateStr);
+  var out = {
+    event_type: eventType,
+    weton_name: w.weton_name,
+    pasaran: w.pasaran,
+    neptu: w.neptu,
+    javanese_month: jm ? jm.name : null,
+    method: 'formula',
+    verified: false,
+    notes: lang === 'id'
+      ? 'Rumus ini dikaitkan dengan Primbon Betaljemur Adammakna oleh sumber-sumber populer berbahasa Indonesia; belum dicek langsung terhadap kitabnya.'
+      : 'This formula is attributed to Primbon Betaljemur Adammakna by popular Indonesian sources; it has not been checked against the book itself.'
+  };
+  if (eventType === 'wedding_month') {
+    var avoid = jm ? f.avoidMonths.indexOf(jm.name) !== -1 : false;
+    out.recommended = !!jm && !avoid;
+    out.category = jm ? jm.name : 'unknown';
+    out.category_meaning = !jm ? '' : (lang === 'id'
+      ? (avoid ? 'Bulan ' + jm.name + ' secara tradisional dihindari untuk pernikahan.' : 'Bulan ' + jm.name + ' tidak termasuk bulan yang dihindari untuk pernikahan.')
+      : (avoid ? 'The month of ' + jm.name + ' is traditionally avoided for weddings.' : 'The month of ' + jm.name + ' is not among the months traditionally avoided for weddings.'));
+    return out;
+  }
+  var total = w.neptu;
+  if (f.needsBirth) {
+    if (!birthDate) return null;
+    var bw = calculateWeton(birthDate);
+    out.birth_weton = bw.weton_name;
+    out.birth_neptu = bw.neptu;
+    total += bw.neptu;
+  }
+  var cat = f.categories[mod(total, f.divisor)];
+  out.total = total;
+  out.remainder = mod(total, f.divisor);
+  out.recommended = cat.good;
+  out.category = cat.name;
+  out.category_meaning = lang === 'id' ? cat.id : cat.en;
+  return out;
+}
+
 var JAKARTA_LAT = -6.2088;
 var JAKARTA_LON = 106.8456;
 
@@ -571,6 +687,10 @@ function buildWetonPrompt(type, data, lang) {
     user = isID
       ? 'Tulis bacaan hubungan untuk pasangan dengan kategori jodoh "' + data.category + '", yang bermakna: ' + data.meaning + ' Satu paragraf mengalir, 100-130 kata Bahasa Indonesia. Perluas makna ini saja, jangan menambahkan aturan baru.'
       : 'Write a relationship reading for a couple whose jodoh category is "' + data.category + '", meaning: ' + data.meaning + ' One flowing paragraph, 100-130 words. Elaborate only on this given meaning — do not introduce new rules or claims.';
+  } else if (type === 'weton_goodday' && data.method === 'formula') {
+    user = isID
+      ? 'Tulis panduan singkat tentang hasil petungan "' + data.category + '" untuk acara "' + data.event_type + '", yang bermakna: ' + data.category_meaning + ' Satu paragraf mengalir, 80-110 kata Bahasa Indonesia. Perluas makna ini saja, jangan menambahkan aturan baru, jangan menyebut tanggal, weton, atau wuku tertentu. Sebut ini sebagai tradisi, bukan kepastian.'
+      : 'Write a short good-day guidance note about the petungan result "' + data.category + '" for a "' + data.event_type + '" event, meaning: ' + data.category_meaning + ' One flowing paragraph, 80-110 words. Elaborate only on this meaning, introduce no new rules, and do not mention any specific date, weton or wuku. Frame it as tradition, not certainty.';
   } else if (type === 'weton_goodday') {
     var verdict = data.recommended ? (isID ? 'hari yang baik' : 'a favorable day') : (isID ? 'hari yang perlu dipertimbangkan kembali' : 'a day worth reconsidering');
     // verified === false: this guidance is general traditional practice, not
@@ -1691,21 +1811,36 @@ async function handleWetonPetungan(req, env) {
   if (!body || !body.event_type || !body.event_date) {
     return errorResponse('INVALID_REQUEST', 'event_type and event_date are required');
   }
-  if (PETUNGAN_EVENT_TYPES.indexOf(body.event_type) === -1) {
-    return errorResponse('INVALID_EVENT_TYPE', 'event_type must be one of: ' + PETUNGAN_EVENT_TYPES.join(', '));
+  if (PETUNGAN_ALL_TYPES.indexOf(body.event_type) === -1) {
+    return errorResponse('INVALID_EVENT_TYPE', 'event_type must be one of: ' + PETUNGAN_ALL_TYPES.join(', '));
   }
   if (!isValidEventDate(body.event_date)) {
     return errorResponse('INVALID_DATE', 'Invalid date');
   }
+  var formula = PETUNGAN_FORMULAS[body.event_type];
+  if (formula && formula.needsBirth && (!body.birth_date || !isValidDate(body.birth_date))) {
+    return errorResponse('BIRTH_DATE_REQUIRED', 'birth_date is required for ' + body.event_type);
+  }
 
   var lang = body.lang === 'id' ? 'id' : 'en';
-  var match = matchPetungan(body.event_type, body.event_date);
+  var match = evaluatePetungan(body.event_type, body.event_date, body.birth_date, lang);
 
-  var outcomeKey = match.recommended ? 'good' : 'reconsider';
+  // Formula types cache one text per category (e.g. Guru, Sri, Suro), legacy
+  // types one per good/reconsider outcome. Neither includes the date or weton.
+  var outcomeKey = match.method === 'formula'
+    ? 'f:' + match.category
+    : (match.recommended ? 'good' : 'reconsider');
   var cacheKey = 'v2:weton:goodday:' + lang + ':' + body.event_type + ':' + outcomeKey;
   var cached = await kvGet(env.DIGIT_DESTINY_KV, cacheKey);
   if (cached) {
     return jsonResponse({ match: match, text: cached, fallback: false, cached: true });
+  }
+
+  var fallbackText = match.method === 'formula'
+    ? match.category_meaning
+    : WETON_FALLBACKS.goodday[body.event_type];
+  if (match.method === 'formula' && !match.category_meaning) {
+    return jsonResponse({ match: match, text: fallbackText, fallback: true, cached: false });
   }
 
   var prompt = buildWetonPrompt('weton_goodday', match, lang);
@@ -1713,12 +1848,76 @@ async function handleWetonPetungan(req, env) {
   var text = (await aiRateLimited(req, env)) ? null : await callAI(env, prompt.system, prompt.user);
   text = stripMarkdown(text);
 
-  if (!text || !validateAIOutput(text)) {
-    return jsonResponse({ match: match, text: WETON_FALLBACKS.goodday[body.event_type], fallback: true, cached: false });
+  if (!text || !validateAIOutput(text) || /wuku/i.test(text)) {
+    return jsonResponse({ match: match, text: fallbackText, fallback: true, cached: false });
   }
 
   await kvSet(env.DIGIT_DESTINY_KV, cacheKey, text);
   return jsonResponse({ match: match, text: text, fallback: false, cached: false });
+}
+
+// Month view for the good-day calendar. Pure calculation, no AI and no KV,
+// so it is cheap and not rate limited. month = YYYY-MM.
+async function handleWetonCalendar(req, env) {
+  var body = await req.json().catch(function() { return null; });
+  if (!body || !body.event_type || !body.month) {
+    return errorResponse('INVALID_REQUEST', 'event_type and month are required');
+  }
+  if (PETUNGAN_ALL_TYPES.indexOf(body.event_type) === -1) {
+    return errorResponse('INVALID_EVENT_TYPE', 'event_type must be one of: ' + PETUNGAN_ALL_TYPES.join(', '));
+  }
+  if (!/^\d{4}-\d{2}$/.test(body.month) || !isValidEventDate(body.month + '-01')) {
+    return errorResponse('INVALID_DATE', 'month must be YYYY-MM');
+  }
+  var formula = PETUNGAN_FORMULAS[body.event_type];
+  if (formula && formula.needsBirth && (!body.birth_date || !isValidDate(body.birth_date))) {
+    return errorResponse('BIRTH_DATE_REQUIRED', 'birth_date is required for ' + body.event_type);
+  }
+  var lang = body.lang === 'id' ? 'id' : 'en';
+  var y = parseInt(body.month.slice(0, 4), 10), m = parseInt(body.month.slice(5, 7), 10);
+  var daysInMonth = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  var days = [];
+  for (var d = 1; d <= daysInMonth; d++) {
+    var ds = body.month + '-' + (d < 10 ? '0' + d : d);
+    var r = evaluatePetungan(body.event_type, ds, body.birth_date, lang);
+    days.push({
+      date: ds,
+      weton_name: r.weton_name,
+      neptu: r.neptu,
+      recommended: r.recommended,
+      category: r.category || null,
+      javanese_month: r.javanese_month || getJavaneseMonth(ds) && getJavaneseMonth(ds).name
+    });
+  }
+  return jsonResponse({
+    event_type: body.event_type,
+    month: body.month,
+    method: formula ? 'formula' : 'placeholder',
+    first_weekday: new Date(Date.UTC(y, m - 1, 1)).getUTCDay(),
+    days: days
+  });
+}
+
+// Today's Javanese day for the /today page. Uses the Jakarta (WIB) date.
+async function handleToday(req, env) {
+  var url = new URL(req.url);
+  var lang = url.searchParams.get('lang') === 'id' ? 'id' : 'en';
+  var now = new Date(Date.now() + 7 * 3600 * 1000);
+  var ds = now.toISOString().slice(0, 10);
+  var w = calculateWeton(ds);
+  var jm = getJavaneseMonth(ds);
+  var house = evaluatePetungan('building_house', ds, null, lang);
+  var wedding = evaluatePetungan('wedding_month', ds, null, lang);
+  return jsonResponse({
+    date: ds,
+    weton_name: w.weton_name,
+    weekday: w.weekday,
+    pasaran: w.pasaran,
+    neptu: w.neptu,
+    javanese_month: jm ? jm.name : null,
+    building_house: { recommended: house.recommended, category: house.category, meaning: house.category_meaning },
+    wedding_month: { recommended: wedding.recommended, category: wedding.category, meaning: wedding.category_meaning }
+  });
 }
 
 // ── DONATIONS ──
@@ -2068,6 +2267,12 @@ export default {
       return handleWetonJodoh(req, env);
     }
 
+    if (path === '/api/weton/calendar' && method === 'POST') {
+      return await handleWetonCalendar(req, env);
+    }
+    if (path === '/api/today' && method === 'GET') {
+      return await handleToday(req, env);
+    }
     if (path === '/api/weton/petungan' && method === 'POST') {
       return handleWetonPetungan(req, env);
     }
