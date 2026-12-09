@@ -19,6 +19,8 @@ crons = ["0 1 * * *", "0 0 * * *"]
 #   DIGDEST_PAYPAL_CLIENT_ID, DIGDEST_PAYPAL_CLIENT_SECRET
 # Optional var: DIGDEST_PAYPAL_API_BASE (default https://api-m.paypal.com;
 #   set https://api-m.sandbox.paypal.com for a sandbox PayPal app)
+# Mayar: secret DIGDEST_MAYAR_API_KEY (same Mayar account as Telusur);
+#   optional var DIGDEST_MAYAR_MODE = "sandbox" (default production)
 
 # Per-IP limit on *uncached* AI generations (cache hits are never limited).
 # Over the limit, users get the built-in fallback text instead of a paid call.

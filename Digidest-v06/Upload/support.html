@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Support Digit Destiny's infrastructure costs — one-time or monthly, via Stripe or PayPal.">
+  <meta name="description" content="Support Digit Destiny's infrastructure costs — via card (Stripe), PayPal, or in Rupiah with QRIS and e-wallets (Mayar).">
   <meta name="keywords" content="digit destiny support, donate, infrastructure costs">
   <title>Support Us — Digit Destiny</title>
   <link rel="icon" type="image/svg+xml" href="/dd-logo-v1.svg">
@@ -55,6 +55,16 @@
     .pay-btn.stripe { background: #635BFF; color: #fff; }
     .pay-btn.stripe:hover { background: #524af0; }
     .pay-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .pay-btn.mayar { background: var(--temple); color: var(--earth); font-weight: 700; }
+    .pay-btn.mayar:hover { background: #d4b36a; }
+    .card-title { font-family: var(--font-display); font-size: 1.35rem; color: var(--vellum); margin-bottom: 4px; }
+    .card-sub { font-family: var(--font-mono); font-size: 0.8rem; color: var(--vellum-dim); margin-bottom: 18px; }
+    .idr-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 16px; }
+    @media (max-width: 420px) { .idr-grid { grid-template-columns: repeat(2, 1fr); } }
+    .idr-btn { font-family: var(--font-mono); font-size: 0.9rem; padding: 12px 4px; border-radius: 4px; border: 1px solid var(--vellum-ghost); background: transparent; color: var(--vellum); cursor: pointer; }
+    .idr-btn.active { border-color: var(--bronze); background: rgba(156,122,60,0.12); color: var(--temple); }
+    .field-row { margin-bottom: 12px; }
+    .field-row .custom-input { width: 100%; }
 
     .paypal-plate { background: #fff; border-radius: 8px; padding: 4px; }
     #paypal-button-container { min-height: 45px; }
@@ -123,8 +133,38 @@
       <div class="donate-status" id="donateStatus"></div>
     </div>
 
+    <div class="donate-card" id="mayarCard">
+      <div class="card-title"><span data-lang-text="en">Donate in Rupiah</span><span data-lang-text="id">Donasi dalam Rupiah</span></div>
+      <div class="card-sub">QRIS · GoPay · DANA · ShopeePay · Virtual Account — via Mayar</div>
+
+      <div class="idr-grid">
+        <button class="idr-btn" data-idr="10000">Rp10rb</button>
+        <button class="idr-btn active" data-idr="25000">Rp25rb</button>
+        <button class="idr-btn" data-idr="50000">Rp50rb</button>
+        <button class="idr-btn" data-idr="100000">Rp100rb</button>
+      </div>
+      <div class="custom-row">
+        <span data-lang-text="en">Custom:</span><span data-lang-text="id">Kustom:</span>
+        <span>Rp</span>
+        <input class="custom-input" id="idrCustom" type="number" min="10000" max="5000000" step="1000" placeholder="0">
+      </div>
+      <div class="field-row">
+        <input class="custom-input" id="mayarName" type="text" maxlength="60" autocomplete="name" placeholder="Name (optional)">
+      </div>
+      <div class="field-row">
+        <input class="custom-input" id="mayarEmail" type="email" autocomplete="email" placeholder="Email (for your receipt)">
+      </div>
+      <button class="pay-btn mayar" id="mayarBtn">
+        <span data-lang-text="en">Pay with QRIS / e-wallet</span><span data-lang-text="id">Bayar dengan QRIS / e-wallet</span>
+      </button>
+      <div class="donate-status" id="mayarStatus"></div>
+    </div>
+
     <a class="bmc-card" href="https://buymeacoffee.com/neulab" target="_blank" rel="noopener">
       ☕ <span data-lang-text="en">Prefer Buy Me a Coffee? Support us there</span><span data-lang-text="id">Lebih suka Buy Me a Coffee? Dukung kami di sana</span> &rarr;
+    </a>
+    <a class="bmc-card" href="https://trakteer.id/neulab" target="_blank" rel="noopener">
+      🍵 <span data-lang-text="en">Or send a tip on Trakteer</span><span data-lang-text="id">Atau traktir kami di Trakteer</span> &rarr;
     </a>
 
     <div class="why-box">
@@ -135,7 +175,7 @@
     </div>
 
     <footer>
-      Digit Destiny &middot; <a href="/">Home</a> &middot; <a href="/technology.html"><span data-lang-text="en">How It Works</span><span data-lang-text="id">Cara Kerja</span></a> &middot; <a href="https://buymeacoffee.com/neulab" target="_blank" rel="noopener" class="bmc-link">☕ <span data-lang-text="en">Buy me a coffee</span><span data-lang-text="id">Traktir kopi</span></a>
+      Digit Destiny &middot; <a href="/">Home</a> &middot; <a href="/technology.html"><span data-lang-text="en">How It Works</span><span data-lang-text="id">Cara Kerja</span></a> &middot; <a href="https://buymeacoffee.com/neulab" target="_blank" rel="noopener" class="bmc-link">☕ <span data-lang-text="en">Buy me a coffee</span><span data-lang-text="id">Traktir kopi</span></a> &middot; <a href="https://trakteer.id/neulab" target="_blank" rel="noopener" class="bmc-link">🍵 Trakteer</a>
     </footer>
   </div>
 
@@ -160,6 +200,8 @@
         if (btnId) btnId.className = 'lang-btn' + (l === 'id' ? ' active' : '');
         document.getElementById('intervalOnce').textContent = l === 'id' ? 'Sekali' : 'One-time';
         document.getElementById('intervalMonth').textContent = l === 'id' ? 'Bulanan' : 'Monthly';
+        document.getElementById('mayarName').placeholder = l === 'id' ? 'Nama (opsional)' : 'Name (optional)';
+        document.getElementById('mayarEmail').placeholder = l === 'id' ? 'Email (untuk kuitansi)' : 'Email (for your receipt)';
       }
       window.switchLang = function(l) {
         lang = l;
@@ -273,6 +315,92 @@
     if (window.location.search.indexOf('donated=1') !== -1) {
       showStatus('Thank you for your donation!', false);
     }
+
+    // ── Mayar (IDR) ──
+    var selectedIdr = 25000;
+    var idrButtons = document.querySelectorAll('.idr-btn');
+    for (var k = 0; k < idrButtons.length; k++) {
+      idrButtons[k].addEventListener('click', function() {
+        for (var m = 0; m < idrButtons.length; m++) idrButtons[m].classList.remove('active');
+        this.classList.add('active');
+        selectedIdr = parseInt(this.getAttribute('data-idr'), 10);
+        document.getElementById('idrCustom').value = '';
+      });
+    }
+    document.getElementById('idrCustom').addEventListener('input', function() {
+      var v = parseInt(this.value, 10);
+      if (v > 0) {
+        selectedIdr = v;
+        for (var m = 0; m < idrButtons.length; m++) idrButtons[m].classList.remove('active');
+      }
+    });
+
+    function isID() { return document.documentElement.getAttribute('data-lang') === 'id'; }
+    function mayarStatus(en, id, isError) {
+      var el = document.getElementById('mayarStatus');
+      el.textContent = isID() ? id : en;
+      el.className = 'donate-status ' + (isError ? 'error' : 'ok');
+    }
+
+    document.getElementById('mayarBtn').addEventListener('click', function() {
+      var btn = this;
+      var email = document.getElementById('mayarEmail').value.trim();
+      if (!selectedIdr || selectedIdr < 10000 || selectedIdr > 5000000) {
+        mayarStatus('Please choose an amount between Rp10.000 and Rp5.000.000.', 'Pilih jumlah antara Rp10.000 dan Rp5.000.000.', true);
+        return;
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        mayarStatus('Please enter your email — Mayar sends the receipt there.', 'Masukkan email — Mayar mengirim kuitansi ke sana.', true);
+        return;
+      }
+      btn.disabled = true;
+      fetch(API_BASE + '/api/donate/mayar/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ amount: selectedIdr, email: email, name: document.getElementById('mayarName').value.trim() })
+      })
+      .then(function(res) { return res.json(); })
+      .then(function(data) {
+        btn.disabled = false;
+        if (data.pay_url) {
+          try { localStorage.setItem('dd_mayar_id', data.id); } catch (e) {}
+          window.location.href = data.pay_url;
+        } else {
+          mayarStatus('Could not start payment. Please try again.', 'Gagal memulai pembayaran. Coba lagi.', true);
+        }
+      })
+      .catch(function() {
+        btn.disabled = false;
+        mayarStatus('Connection issue — please retry.', 'Koneksi bermasalah — coba lagi.', true);
+      });
+    });
+
+    // Returning from Mayar: confirm with the server (which asks Mayar), polling briefly.
+    (function() {
+      var m = window.location.search.match(/[?&]mayar=(dd[a-f0-9]{20})/);
+      var id = m ? m[1] : null;
+      if (!id) { try { id = localStorage.getItem('dd_mayar_id'); } catch (e) {} }
+      if (!id) return;
+      var tries = 0;
+      function check() {
+        fetch(API_BASE + '/api/donate/mayar/status?id=' + id)
+          .then(function(res) { return res.json(); })
+          .then(function(d) {
+            if (d.status === 'paid') {
+              try { localStorage.removeItem('dd_mayar_id'); } catch (e) {}
+              mayarStatus('Payment received — thank you for your support!', 'Pembayaran diterima — terima kasih atas dukunganmu!', false);
+              document.getElementById('mayarCard').scrollIntoView({ block: 'center' });
+            } else if (m && ++tries < 10) {
+              mayarStatus('Confirming your payment…', 'Mengonfirmasi pembayaran…', false);
+              setTimeout(check, 3000);
+            } else if (m) {
+              mayarStatus('Payment not confirmed yet. If you paid, it may take a few minutes.', 'Pembayaran belum terkonfirmasi. Jika sudah membayar, mungkin perlu beberapa menit.', false);
+            }
+          })
+          .catch(function() {});
+      }
+      check();
+    })();
   </script>
   <script data-name="BMC-Widget" data-cfasync="false" src="https://cdnjs.buymeacoffee.com/1.0.0/widget.prod.min.js" data-id="neulab" data-description="Support me on Buy me a coffee!" data-message="" data-color="#C4A35A" data-position="Right" data-x_margin="18" data-y_margin="18"></script>
 </body>

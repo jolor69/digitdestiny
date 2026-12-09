@@ -3,6 +3,7 @@
 //         /api/telegram/webhook  /api/warm  /api/hero  /api/synthesis
 //         /api/weton/calculate  /api/weton/reading  /api/weton/jodoh  /api/weton/petungan
 //         /api/donate/stripe/checkout  /api/donate/stripe/webhook  /api/donate/paypal/log
+//         /api/donate/mayar/checkout  /api/donate/mayar/status
 // Cron:   0 1 * * * daily insight push, 0 0 * * * hero rotation cursor
 // Cache:  v2 keys — bump to v3 when prompts change next time
 
@@ -1846,6 +1847,119 @@ async function handlePaypalLog(req, env) {
   return jsonResponse({ ok: true });
 }
 
+// ── MAYAR (IDR: QRIS / VA / e-wallet) ──
+// Same Mayar account and headless API v2 flow as the Telusur app. The Mayar
+// webhook is account-wide and points at Telusur, so donations here are not
+// webhook-driven: when the donor returns, the page asks /status, which
+// re-reads the transaction from Mayar's API. Nothing the browser says is trusted.
+// DIGDEST_MAYAR_MODE: 'production' (default) -> api.mayar.id, else sandbox api.mayar.io.
+var MAYAR_MIN_IDR = 10000;
+var MAYAR_MAX_IDR = 5000000;
+
+function mayarBase(env) {
+  return env.DIGDEST_MAYAR_MODE === 'sandbox' ? 'https://api.mayar.io' : 'https://api.mayar.id';
+}
+
+async function mayarCall(env, path, init) {
+  var res = await fetch(mayarBase(env) + path, Object.assign({}, init || {}, {
+    headers: { 'Authorization': 'Bearer ' + env.DIGDEST_MAYAR_API_KEY, 'Content-Type': 'application/json' }
+  }));
+  var text = await res.text();
+  var body = {};
+  try { body = JSON.parse(text); } catch (e) {}
+  if (!res.ok || (body.statusCode && body.statusCode >= 400)) {
+    var e2 = new Error('mayar ' + path + ' ' + res.status + ': ' + String(body.messages || text).slice(0, 300));
+    e2.mayar = true;
+    throw e2;
+  }
+  return body.data;
+}
+
+async function handleMayarCheckout(req, env) {
+  if (!env.DIGDEST_MAYAR_API_KEY) return errorResponse('MAYAR_NOT_CONFIGURED', 'Mayar is not available yet', 503);
+  var body = await req.json().catch(function() { return null; });
+  if (!body) return errorResponse('INVALID_REQUEST', 'Invalid request body');
+
+  var amount = Math.round(Number(body.amount));
+  if (!isFinite(amount) || amount < MAYAR_MIN_IDR || amount > MAYAR_MAX_IDR) {
+    return errorResponse('INVALID_AMOUNT', 'amount must be between ' + MAYAR_MIN_IDR + ' and ' + MAYAR_MAX_IDR + ' IDR');
+  }
+  var email = String(body.email || '').trim().toLowerCase();
+  if (!/^[^\s@]{1,64}@[^\s@]{1,190}\.[a-z]{2,}$/.test(email)) {
+    return errorResponse('INVALID_EMAIL', 'A valid email is required for the payment receipt');
+  }
+  var name = String(body.name || '').replace(/[<>]/g, '').trim().slice(0, 60) || 'Pendukung Digit Destiny';
+
+  // Shares AI_RATE_LIMITER (separate key) so nobody can mass-create payment links.
+  if (env.AI_RATE_LIMITER) {
+    try {
+      var rl = await env.AI_RATE_LIMITER.limit({ key: 'mayar:' + (req.headers.get('CF-Connecting-IP') || 'unknown') });
+      if (!rl.success) return errorResponse('RATE_LIMITED', 'Too many attempts, please wait a minute', 429);
+    } catch (e) {}
+  }
+
+  var id = 'dd' + crypto.randomUUID().replace(/-/g, '').slice(0, 20);
+  var payload = {
+    name: name,
+    email: email,
+    amount: amount,
+    description: 'Dukungan untuk Digit Destiny',
+    expiredAt: new Date(Date.now() + 24 * 3600 * 1000).toISOString(),
+    extraData: { orderId: id, app: 'digitdestiny' }
+  };
+  var redirectUrl = APP_DOMAIN + '/support.html?mayar=' + id;
+  var d;
+  try {
+    d = await mayarCall(env, '/hl/v2/payments/create', { method: 'POST', body: JSON.stringify(Object.assign({}, payload, { redirectUrl: redirectUrl })) });
+  } catch (e) {
+    // Telusur saw Mayar reject redirectUrl on some accounts; retry without it.
+    if (e.mayar && /redirectUrl/i.test(e.message)) {
+      try { d = await mayarCall(env, '/hl/v2/payments/create', { method: 'POST', body: JSON.stringify(payload) }); } catch (e3) { d = null; }
+    }
+    if (!d) {
+      console.error('mayar_create_failed', String(e.message));
+      return errorResponse('MAYAR_ERROR', 'Could not create payment', 502);
+    }
+  }
+
+  await kvSet(env.DIGIT_DESTINY_KV, 'donation:mayar:' + id, JSON.stringify({
+    transaction_id: d.transactionId,
+    amount: amount,
+    currency: 'IDR',
+    status: 'pending',
+    provider: 'mayar',
+    created_at: new Date().toISOString()
+  }));
+
+  return jsonResponse({ id: id, pay_url: d.link });
+}
+
+// GET /api/donate/mayar/status?id=dd... -> { status: 'pending' | 'paid' }
+async function handleMayarStatus(req, env) {
+  var id = new URL(req.url).searchParams.get('id') || '';
+  if (!/^dd[a-f0-9]{20}$/.test(id)) return errorResponse('INVALID_REQUEST', 'invalid id');
+  var key = 'donation:mayar:' + id;
+  var raw = await kvGet(env.DIGIT_DESTINY_KV, key);
+  if (!raw) return errorResponse('NOT_FOUND', 'Donation not found', 404);
+  var rec = JSON.parse(raw);
+  if (rec.status === 'paid' || !env.DIGDEST_MAYAR_API_KEY) return jsonResponse({ status: rec.status });
+
+  var tx;
+  try { tx = await mayarCall(env, '/hl/v2/transactions/' + encodeURIComponent(rec.transaction_id)); }
+  catch (e) { return jsonResponse({ status: rec.status }); }
+
+  var paid = String((tx && tx.status) || '').toLowerCase() === 'paid';
+  var sameTx = tx && tx.id === rec.transaction_id;
+  var echoed = tx && tx.extraData && typeof tx.extraData.orderId === 'string' ? tx.extraData.orderId : null;
+  if (paid && sameTx && (echoed === null || echoed === id)) {
+    rec.status = 'paid';
+    rec.paid_amount = Number(tx.amount);
+    rec.paid_at = new Date().toISOString();
+    await kvSet(env.DIGIT_DESTINY_KV, key, JSON.stringify(rec));
+  }
+  return jsonResponse({ status: rec.status });
+}
+
 // ── MAIN HANDLER ──
 export default {
   async fetch(req, env, ctx) {
@@ -1912,6 +2026,14 @@ export default {
 
     if (path === '/api/donate/stripe/webhook' && method === 'POST') {
       return handleStripeWebhook(req, env);
+    }
+
+    if (path === '/api/donate/mayar/checkout' && method === 'POST') {
+      return handleMayarCheckout(req, env);
+    }
+
+    if (path === '/api/donate/mayar/status' && method === 'GET') {
+      return handleMayarStatus(req, env);
     }
 
     if (path === '/api/donate/paypal/log' && method === 'POST') {
