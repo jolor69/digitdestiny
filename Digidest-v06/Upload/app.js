@@ -724,6 +724,7 @@ function fetchWetonReading() {
   document.getElementById('petunganSubmitBtn').textContent = S.petunganSubmitBtn;
   document.getElementById('wetonTimeSubmitBtn').textContent = S.applyBtn;
   document.getElementById('petunganSourceNote').textContent = S.petunganSourceNote;
+  document.getElementById('petunganSourcesLink').textContent = lang === 'id' ? 'Sumber & contoh perhitungan' : 'Sources & worked examples';
 
   var eventTypeSel = document.getElementById('petunganEventType');
   var eventLabels = lang === 'id' ? PETUNGAN_EVENT_LABELS_ID : PETUNGAN_EVENT_LABELS_EN;

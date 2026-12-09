@@ -266,8 +266,12 @@ var JODOH_CATEGORIES = ['Pegat', 'Ratu', 'Jodoh', 'Topo', 'Tinari', 'Padu', 'Suj
 
 // Fixed reference table of category meanings — the AI narrative is only
 // allowed to elaborate on these, never invent new claims (PRD Section 3).
-// PROPOSED boundaries/meanings — verify against Primbon Betaljemur Adammakna
-// before trusting in production (PRD Section 6 risk item 2).
+// Mapping (total neptu mod 8: 1 Pegat … 7 Sujanan, 0 Pesthi) checked 2026-12-09
+// against the most widely published version (detikJateng d-7549409 Ratu =
+// totals 2/10/18/26/34, d-7374170 Topo, d-7292674 Sujanan). Some sources
+// (e.g. KapanLagi, 2024) attribute a different ÷7 method (Wasesa Segara …
+// Lebu Katiup Angin) to Betaljemur Adammakna; not used. Meanings are short
+// paraphrases; not verified against the printed book (PRD Section 6 item 2).
 var JODOH_MEANING = {
   Pegat: 'Separation risk — this pairing tends toward friction and needs deliberate effort to sustain harmony.',
   Ratu: 'A partnership of equals — mutual respect and admiration, well-matched standing.',
