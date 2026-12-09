@@ -19,7 +19,7 @@
       fbIntro: 'Found a mistake, have an idea or a question for the developer? Your message goes straight to them.',
       fbKind: 'Type', kinds: { feedback: 'General feedback', correction: 'Correction (primbon, numbers…)', bug: 'Something is broken', idea: 'Idea / request' },
       fbMessage: 'Message', fbContact: 'Email or Telegram (optional, if you want a reply)',
-      fbSend: 'Send feedback', fbSending: 'Sending…', fbThanks: 'Thank you! Your message was sent.',
+      fbSend: 'Send feedback', fbSending: 'Sending…', fbThanks: 'Thank you! Your message was sent.', fbTg: 'Get the reply on Telegram', fbTgNote: 'Open the bot and tap Start; the developer can then answer you there.',
       fbShort: 'Please write at least a few words.', fbError: 'Could not send. Please try again in a minute.',
       fbPrivacy: 'We store your message and the page you were on. Your contact is optional and only used to reply.'
     },
@@ -34,7 +34,7 @@
       fbIntro: 'Menemukan kesalahan, punya ide, atau pertanyaan untuk pengembang? Pesanmu langsung sampai ke mereka.',
       fbKind: 'Jenis', kinds: { feedback: 'Masukan umum', correction: 'Koreksi (primbon, angka…)', bug: 'Ada yang rusak', idea: 'Ide / permintaan' },
       fbMessage: 'Pesan', fbContact: 'Email atau Telegram (opsional, jika ingin dibalas)',
-      fbSend: 'Kirim masukan', fbSending: 'Mengirim…', fbThanks: 'Terima kasih! Pesanmu sudah terkirim.',
+      fbSend: 'Kirim masukan', fbSending: 'Mengirim…', fbThanks: 'Terima kasih! Pesanmu sudah terkirim.', fbTg: 'Terima balasan di Telegram', fbTgNote: 'Buka bot lalu ketuk Mulai; pengembang bisa membalasmu di sana.',
       fbShort: 'Tulis setidaknya beberapa kata.', fbError: 'Gagal mengirim. Coba lagi sebentar lagi.',
       fbPrivacy: 'Kami menyimpan pesanmu dan halaman tempatmu berada. Kontak bersifat opsional dan hanya dipakai untuk membalas.'
     }
@@ -263,7 +263,16 @@
     })
       .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
       .then(function (res) {
-        if (res.ok && res.d.ok) { status.textContent = t().fbThanks; form.message.value = ''; form.contact.value = ''; }
+        if (res.ok && res.d.ok) {
+          status.textContent = t().fbThanks + ' ';
+          if (res.d.telegram && /^https:\/\/t\.me\//.test(res.d.telegram)) {
+            var a = el('a', 'dda-tg', t().fbTg + ' \u2197');
+            a.href = res.d.telegram; a.target = '_blank'; a.rel = 'noopener';
+            status.appendChild(a);
+            status.appendChild(el('span', 'dda-note dda-tg-note', t().fbTgNote));
+          }
+          form.message.value = ''; form.contact.value = '';
+        }
         else status.textContent = t().fbError;
       })
       .catch(function () { status.textContent = t().fbError; })

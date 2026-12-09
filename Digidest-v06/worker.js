@@ -1471,6 +1471,26 @@ async function processTelegramMessage(chatId, text, env, message, ctx) {
     return birth;
   }
 
+  if (cmd === 'start' && /^fb_[a-z0-9]{6,20}$/.test(arg)) {
+    // Web feedback sender connecting so the owner can reply.
+    var fbId = await kvGet(env.DIGIT_DESTINY_KV, 'fbtok:' + arg.slice(3));
+    var fbRaw = fbId ? await kvGet(env.DIGIT_DESTINY_KV, 'feedback:' + fbId) : null;
+    if (!fbRaw) { await send(lang === 'id' ? 'Tautan ini sudah kedaluwarsa. Kirim pesan lewat /feedback pesanmu.' : 'This link has expired. Send your message with /feedback your message.'); return; }
+    var fb = JSON.parse(fbRaw);
+    fb.telegram_chat = chatId;
+    if (!sub) { sub = { chat_id: chatId, lang: fb.lang === 'id' ? 'id' : lang, active: false }; await saveSub(env, sub); lang = sub.lang; }
+    await kvSet(env.DIGIT_DESTINY_KV, 'feedback:' + fbId, JSON.stringify(fb), 365 * 86400);
+    await env.DIGIT_DESTINY_KV.delete('fbtok:' + arg.slice(3));
+    if (env.DIGDEST_TELEGRAM_OWNER_CHAT_ID) {
+      await sendTelegram(env, env.DIGDEST_TELEGRAM_OWNER_CHAT_ID, ('The sender of this feedback is now on Telegram' + (from.username ? ' (@' + from.username + ')' : '') + ':\n\n"' +
+        fb.message.slice(0, 300) + (fb.message.length > 300 ? '…' : '') + '"\n\nReply: /reply ' + chatId + ' your message').slice(0, 4000));
+    }
+    await send(lang === 'id'
+      ? 'Terhubung. Balasan pengembang untuk masukanmu akan muncul di sini.\n\nSambil menunggu, kirim /start YYYY-MM-DD untuk memakai Digit Destiny di Telegram, atau /help.'
+      : 'Connected. The developer\'s reply to your feedback will arrive here.\n\nMeanwhile, send /start YYYY-MM-DD to use Digit Destiny on Telegram, or /help.');
+    return;
+  }
+
   if (cmd === 'start') {
     var sd = argDates[0];
     if (!sd) { await send(S.welcomeNoDate); return; }
@@ -2304,16 +2324,24 @@ async function handleFeedback(req, env, ctx) {
     ts: new Date().toISOString()
   };
   var id = entry.ts + ':' + Math.random().toString(36).slice(2, 8);
+  // A one-time token lets the sender connect on Telegram (t.me/<bot>?start=fb_<token>)
+  // so the owner can answer with /reply, as for feedback sent through the bot.
+  var token = '';
+  var rnd = new Uint8Array(9); crypto.getRandomValues(rnd);
+  for (var ti = 0; ti < rnd.length; ti++) token += 'abcdefghijklmnopqrstuvwxyz0123456789'[rnd[ti] % 36];
+  entry.token = token;
   await env.DIGIT_DESTINY_KV.put('feedback:' + id, JSON.stringify(entry), { expirationTtl: 365 * 86400 });
+  await env.DIGIT_DESTINY_KV.put('fbtok:' + token, id, { expirationTtl: 30 * 86400 });
 
   var owner = env.DIGDEST_TELEGRAM_OWNER_CHAT_ID;
   if (owner && env.DIGDEST_TELEGRAM_BOT_TOKEN) {
     var note = 'Digit Destiny ' + kind + ' (' + entry.lang + (entry.country ? ', ' + entry.country : '') + ')\n\n' +
-      message + '\n\nContact: ' + (entry.contact || '-') + '\nPage: ' + (entry.page || '-');
+      message + '\n\nContact: ' + (entry.contact || '-') + '\nPage: ' + (entry.page || '-') +
+      '\n\nReply: by the contact above if given. If the sender taps "Get the reply on Telegram", I will send you a /reply line here.';
     var p = sendTelegram(env, owner, note.slice(0, 4000));
     if (ctx && ctx.waitUntil) ctx.waitUntil(p); else await p;
   }
-  return jsonResponse({ ok: true });
+  return jsonResponse({ ok: true, telegram: 'https://t.me/DigitDestinyBot?start=fb_' + token });
 }
 
 // Admin: newest feedback first. GET /api/feedback?limit=50 with Bearer secret.

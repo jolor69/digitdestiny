@@ -57,3 +57,5 @@ select.dda-field { padding: 7px 8px; }
   .dda-open { left: 0; right: 0; bottom: 0; }
   .dda-open .dda-panel { width: 100vw; height: min(85vh, 640px); border-radius: 10px 10px 0 0; }
 }
+.dda-tg { display: inline-block; margin-top: 8px; color: var(--dda-gold); font-family: 'Courier Prime', 'Courier New', monospace; font-size: 0.8rem; }
+.dda-tg-note { display: block; margin-top: 4px; }
