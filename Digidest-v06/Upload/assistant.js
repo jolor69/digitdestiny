@@ -310,4 +310,7 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { build(); fromHash(); });
   else { build(); fromHash(); }
   window.addEventListener('hashchange', fromHash);
+  // Pages switch language in place (data-lang on <html>); follow it.
+  new MutationObserver(function () { if (built) { applyText(); if (!panel.hidden) renderLog(); } })
+    .observe(document.documentElement, { attributes: true, attributeFilter: ['data-lang', 'lang'] });
 })();

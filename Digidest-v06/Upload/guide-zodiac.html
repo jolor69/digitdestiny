@@ -45,6 +45,14 @@
     footer a.bmc-link { color: var(--temple); }
     html[data-lang="en"] [data-lang-text="id"] { display: none; }
     html[data-lang="id"] [data-lang-text="en"] { display: none; }
+      .ntable { border-collapse: collapse; margin: 10px 0 18px; font-family: var(--font-mono); font-size: 0.85rem; }
+    .ntable th, .ntable td { border: 1px solid var(--bronze-dim); padding: 6px 10px; text-align: center; color: var(--vellum); }
+    .ntable th { color: var(--temple); font-weight: normal; background: rgba(156,122,60,0.08); }
+    .ntable-wrap { overflow-x: auto; }
+    .example { border-left: 2px solid var(--bronze); padding: 2px 0 2px 18px; margin: 18px 0 22px; }
+    .example h3 { margin-top: 0; color: var(--temple); }
+    .example p { margin-bottom: 6px; }
+    .calc { font-family: var(--font-mono); font-size: 0.88rem; color: var(--vellum); background: rgba(156,122,60,0.06); padding: 8px 12px; border-radius: 3px; display: block; margin: 6px 0 8px; line-height: 1.7; }
   </style>
 </head>
 <body>
@@ -58,10 +66,10 @@
     </div>
 
     <div class="page-eyebrow"><span data-lang-text="en">Instruction Manual</span><span data-lang-text="id">Panduan Penggunaan</span></div>
-    <h1><span data-lang-text="en">Reading Your Chinese Zodiac</span><span data-lang-text="id">Membaca Zodiak Tionghokmu</span></h1>
+    <h1><span data-lang-text="en">Reading Your Chinese Zodiac</span><span data-lang-text="id">Membaca Zodiak Tionghoamu</span></h1>
     <p class="lead">
-      <span data-lang-text="en">Your animal and element come from a fixed year-based lookup table — no AI involved in determining which animal or element you are. This guide covers accurate input and how to interpret the result.</span>
-      <span data-lang-text="id">Hewan dan elemenmu berasal dari tabel referensi tetap berdasarkan tahun — tanpa AI dalam menentukan hewan atau elemenmu. Panduan ini membahas cara memasukkan data yang akurat dan cara menafsirkan hasilnya.</span>
+      <span data-lang-text="en">Your animal and element come from a fixed year-based lookup table — no AI involved in determining which animal or element you are. This guide covers accurate input, how to interpret the result, and worked examples you can check by hand.</span>
+      <span data-lang-text="id">Hewan dan elemenmu berasal dari tabel referensi tetap berdasarkan tahun — tanpa AI dalam menentukan hewan atau elemenmu. Panduan ini membahas cara memasukkan data yang akurat, cara menafsirkan hasilnya, dan contoh perhitungan yang bisa kamu cek sendiri.</span>
     </p>
 
     <div class="box">
@@ -95,8 +103,46 @@
     <h3><span data-lang-text="en">Combined Portrait</span><span data-lang-text="id">Potret Gabungan</span></h3>
     <p>
       <span data-lang-text="en">Weaves your Life Path Number and Chinese Zodiac together into one narrative — this section is entirely AI-composed prose, built from your two already-calculated results.</span>
-      <span data-lang-text="id">Merangkai Angka Jalur Hidup dan Zodiak Tionghokmu menjadi satu narasi — bagian ini seluruhnya prosa buatan AI, dibangun dari dua hasil yang telah dihitung sebelumnya.</span>
+      <span data-lang-text="id">Merangkai Angka Jalur Hidup dan Zodiak Tionghoamu menjadi satu narasi — bagian ini seluruhnya prosa buatan AI, dibangun dari dua hasil yang telah dihitung sebelumnya.</span>
     </p>
+
+    <h2><span data-lang-text="en">Worked examples</span><span data-lang-text="id">Contoh perhitungan</span></h2>
+    <p><span data-lang-text="en">The app uses two simple tables. The animal repeats every 12 years (add or subtract 12 from any year in the table); the element is read from the last digit of the year.</span><span data-lang-text="id">Aplikasi memakai dua tabel sederhana. Hewan berulang setiap 12 tahun (tambah atau kurangi 12 dari tahun mana pun di tabel); elemen dibaca dari digit terakhir tahun.</span></p>
+    <div class="ntable-wrap">
+      <table class="ntable">
+        <tr><th><span data-lang-text="en">Year</span><span data-lang-text="id">Tahun</span></th><th>2020</th><th>2021</th><th>2022</th><th>2023</th><th>2024</th><th>2025</th><th>2026</th><th>2027</th><th>2028</th><th>2029</th><th>2030</th><th>2031</th></tr>
+        <tr><th><span data-lang-text="en">Animal</span><span data-lang-text="id">Hewan</span></th><td><span data-lang-text="en">Rat</span><span data-lang-text="id">Tikus</span></td><td><span data-lang-text="en">Ox</span><span data-lang-text="id">Kerbau</span></td><td><span data-lang-text="en">Tiger</span><span data-lang-text="id">Macan</span></td><td><span data-lang-text="en">Rabbit</span><span data-lang-text="id">Kelinci</span></td><td><span data-lang-text="en">Dragon</span><span data-lang-text="id">Naga</span></td><td><span data-lang-text="en">Snake</span><span data-lang-text="id">Ular</span></td><td><span data-lang-text="en">Horse</span><span data-lang-text="id">Kuda</span></td><td><span data-lang-text="en">Goat</span><span data-lang-text="id">Kambing</span></td><td><span data-lang-text="en">Monkey</span><span data-lang-text="id">Monyet</span></td><td><span data-lang-text="en">Rooster</span><span data-lang-text="id">Ayam Jantan</span></td><td><span data-lang-text="en">Dog</span><span data-lang-text="id">Anjing</span></td><td><span data-lang-text="en">Pig</span><span data-lang-text="id">Babi</span></td></tr>
+      </table>
+      <table class="ntable">
+        <tr><th><span data-lang-text="en">Last digit of the year</span><span data-lang-text="id">Digit terakhir tahun</span></th><th>0, 1</th><th>2, 3</th><th>4, 5</th><th>6, 7</th><th>8, 9</th></tr>
+        <tr><th><span data-lang-text="en">Element</span><span data-lang-text="id">Elemen</span></th><td><span data-lang-text="en">Metal</span><span data-lang-text="id">Logam</span></td><td><span data-lang-text="en">Water</span><span data-lang-text="id">Air</span></td><td><span data-lang-text="en">Wood</span><span data-lang-text="id">Kayu</span></td><td><span data-lang-text="en">Fire</span><span data-lang-text="id">Api</span></td><td><span data-lang-text="en">Earth</span><span data-lang-text="id">Tanah</span></td></tr>
+      </table>
+    </div>
+
+    <div class="example">
+      <h3><span data-lang-text="en">1. Finding animal and element</span><span data-lang-text="id">1. Mencari hewan dan elemen</span></h3>
+      <span class="calc"><span data-lang-text="en">1990: 2026 is a Horse year, and 2026 − 36 (three cycles of 12) = 1990 → Horse<br>last digit 0 → Metal<br>→ Metal Horse</span><span data-lang-text="id">1990: 2026 adalah tahun Kuda, dan 2026 − 36 (tiga siklus 12) = 1990 → Kuda<br>digit terakhir 0 → Logam<br>→ Kuda Logam</span></span>
+      <span class="calc"><span data-lang-text="en">1988: 2024 − 36 = 1988 → Dragon; last digit 8 → Earth → Earth Dragon</span><span data-lang-text="id">1988: 2024 − 36 = 1988 → Naga; digit terakhir 8 → Tanah → Naga Tanah</span></span>
+    </div>
+
+    <div class="example">
+      <h3><span data-lang-text="en">2. Same animal, different element</span><span data-lang-text="id">2. Hewan sama, elemen berbeda</span></h3>
+      <p><span data-lang-text="en">The animal cycle is 12 years and the element cycle is 10, so the full combination only returns every 60 years.</span><span data-lang-text="id">Siklus hewan 12 tahun dan siklus elemen 10 tahun, jadi kombinasi lengkapnya baru kembali setiap 60 tahun.</span></p>
+      <span class="calc"><span data-lang-text="en">1990 → Metal Horse<br>2002 → Water Horse (12 years later, new element)<br>2050 → Metal Horse again (60 years later)</span><span data-lang-text="id">1990 → Kuda Logam<br>2002 → Kuda Air (12 tahun kemudian, elemen baru)<br>2050 → Kuda Logam lagi (60 tahun kemudian)</span></span>
+    </div>
+
+    <div class="example">
+      <h3><span data-lang-text="en">3. Born before Lunar New Year</span><span data-lang-text="id">3. Lahir sebelum Imlek</span></h3>
+      <p><span data-lang-text="en">Traditionally the zodiac year starts at Lunar New Year, which falls between late January and mid-February. The app uses the Gregorian year only, so January and early-February births can differ from a traditional calendar.</span><span data-lang-text="id">Secara tradisi, tahun zodiak dimulai saat Imlek, yang jatuh antara akhir Januari dan pertengahan Februari. Aplikasi hanya memakai tahun Masehi, sehingga kelahiran Januari dan awal Februari bisa berbeda dari kalender tradisional.</span></p>
+      <span class="calc"><span data-lang-text="en">Lunar New Year 1990 was 27 January.<br>Born 20 January 1990 → app: Metal Horse · traditional: Earth Snake (1989)<br>Born 1 March 1990 → Metal Horse in both</span><span data-lang-text="id">Imlek 1990 jatuh pada 27 Januari.<br>Lahir 20 Januari 1990 → aplikasi: Kuda Logam · tradisional: Ular Tanah (1989)<br>Lahir 1 Maret 1990 → Kuda Logam di keduanya</span></span>
+      <span class="calc"><span data-lang-text="en">Lunar New Year 2000 was 5 February.<br>Born 1 February 2000 → app: Metal Dragon · traditional: Earth Rabbit (1999)</span><span data-lang-text="id">Imlek 2000 jatuh pada 5 Februari.<br>Lahir 1 Februari 2000 → aplikasi: Naga Logam · tradisional: Kelinci Tanah (1999)</span></span>
+      <p><span data-lang-text="en">If your birthday is in this window, check the Lunar New Year date for your birth year and read the portrait for the earlier animal if it applies.</span><span data-lang-text="id">Jika ulang tahunmu ada di rentang ini, cek tanggal Imlek pada tahun kelahiranmu dan baca potret hewan sebelumnya bila berlaku.</span></p>
+    </div>
+
+    <div class="example">
+      <h3><span data-lang-text="en">4. The combined portrait</span><span data-lang-text="id">4. Potret gabungan</span></h3>
+      <p><span data-lang-text="en">The Combined tab joins two results that are already fixed. 15 March 1990 gives Life Path 1 (The Leader) and Metal Horse; the AI then writes one portrait that blends the two. The numbers and the sign never change, only the wording.</span><span data-lang-text="id">Tab Gabungan menyatukan dua hasil yang sudah pasti. 15 Maret 1990 menghasilkan Jalur Hidup 1 (Sang Pemimpin) dan Kuda Logam; AI lalu menulis satu potret yang memadukan keduanya. Angka dan shio tidak pernah berubah, hanya susunan katanya.</span></p>
+    </div>
 
     <h2><span data-lang-text="en">The AI's role here</span><span data-lang-text="id">Peran AI di sini</span></h2>
     <p>

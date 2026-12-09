@@ -45,6 +45,14 @@
     footer a.bmc-link { color: var(--temple); }
     html[data-lang="en"] [data-lang-text="id"] { display: none; }
     html[data-lang="id"] [data-lang-text="en"] { display: none; }
+      .ntable { border-collapse: collapse; margin: 10px 0 18px; font-family: var(--font-mono); font-size: 0.85rem; }
+    .ntable th, .ntable td { border: 1px solid var(--bronze-dim); padding: 6px 10px; text-align: center; color: var(--vellum); }
+    .ntable th { color: var(--temple); font-weight: normal; background: rgba(156,122,60,0.08); }
+    .ntable-wrap { overflow-x: auto; }
+    .example { border-left: 2px solid var(--bronze); padding: 2px 0 2px 18px; margin: 18px 0 22px; }
+    .example h3 { margin-top: 0; color: var(--temple); }
+    .example p { margin-bottom: 6px; }
+    .calc { font-family: var(--font-mono); font-size: 0.88rem; color: var(--vellum); background: rgba(156,122,60,0.06); padding: 8px 12px; border-radius: 3px; display: block; margin: 6px 0 8px; line-height: 1.7; }
   </style>
 </head>
 <body>
@@ -60,8 +68,8 @@
     <div class="page-eyebrow"><span data-lang-text="en">Instruction Manual</span><span data-lang-text="id">Panduan Penggunaan</span></div>
     <h1><span data-lang-text="en">Reading Your Numerology</span><span data-lang-text="id">Membaca Numerologimu</span></h1>
     <p class="lead">
-      <span data-lang-text="en">Your Life Path, Destiny, and Soul Urge numbers are calculated by pure arithmetic from your birth date — no AI involved in the numbers themselves. This guide explains how to get accurate input and how to interpret what comes back.</span>
-      <span data-lang-text="id">Angka Jalur Hidup, Takdir, dan Dorongan Jiwa dihitung murni secara aritmatika dari tanggal lahirmu — tanpa AI dalam angka itu sendiri. Panduan ini menjelaskan cara memasukkan data yang akurat dan cara menafsirkan hasilnya.</span>
+      <span data-lang-text="en">Your Life Path number is calculated by pure arithmetic from your birth date — no AI involved in the number itself. This guide explains how to get accurate input, how to interpret what comes back, and walks through worked examples you can check by hand.</span>
+      <span data-lang-text="id">Angka Jalur Hidupmu dihitung murni secara aritmatika dari tanggal lahirmu — tanpa AI dalam angka itu sendiri. Panduan ini menjelaskan cara memasukkan data yang akurat, cara menafsirkan hasilnya, dan contoh perhitungan yang bisa kamu cek sendiri.</span>
     </p>
 
     <div class="box">
@@ -86,14 +94,47 @@
     <h2><span data-lang-text="en">How to interpret each number</span><span data-lang-text="id">Cara menafsirkan setiap angka</span></h2>
     <h3><span data-lang-text="en">Life Path Number</span><span data-lang-text="id">Angka Jalur Hidup</span></h3>
     <p>
-      <span data-lang-text="en">Reduced from your full birth date. Read as your core temperament and the overall direction your life tends to move in — the broadest of the three numbers.</span>
-      <span data-lang-text="id">Direduksi dari tanggal lahir lengkapmu. Dibaca sebagai temperamen inti dan arah umum hidupmu — angka paling luas dari ketiganya.</span>
+      <span data-lang-text="en">Reduced from your full birth date. Read as your core temperament and the overall direction your life tends to move in.</span>
+      <span data-lang-text="id">Direduksi dari tanggal lahir lengkapmu. Dibaca sebagai temperamen inti dan arah umum hidupmu.</span>
     </p>
     <h3><span data-lang-text="en">Archetype</span><span data-lang-text="id">Arketipe</span></h3>
     <p>
       <span data-lang-text="en">Each Life Path number (1-9) maps to a fixed archetype label (e.g. "The Leader," "The Nurturer") — a shorthand for the number's core theme, not a separate calculation.</span>
       <span data-lang-text="id">Setiap Angka Jalur Hidup (1-9) dipetakan ke label arketipe tetap (misalnya "Sang Pemimpin," "Sang Pengasuh") — singkatan dari tema inti angka tersebut, bukan perhitungan terpisah.</span>
     </p>
+
+    <h2><span data-lang-text="en">Worked examples</span><span data-lang-text="id">Contoh perhitungan</span></h2>
+    <p><span data-lang-text="en">Every result below is exactly what the app calculates, so you can follow along with your own birth date.</span><span data-lang-text="id">Setiap hasil di bawah ini persis seperti hitungan aplikasi, jadi kamu bisa mengikutinya dengan tanggal lahirmu sendiri.</span></p>
+
+    <div class="example">
+      <h3><span data-lang-text="en">1. The basic method</span><span data-lang-text="id">1. Cara dasarnya</span></h3>
+      <p><span data-lang-text="en">Write the birth date as digits (year, month, day), add them all, and keep adding the digits of the result until one digit is left. Zeros add nothing, so the app skips them.</span><span data-lang-text="id">Tulis tanggal lahir sebagai angka (tahun, bulan, tanggal), jumlahkan semuanya, lalu terus jumlahkan digit hasilnya sampai tersisa satu digit. Angka nol tidak menambah apa pun, jadi aplikasi melewatinya.</span></p>
+      <span class="calc"><span data-lang-text="en">15 March 1990 → 1990-03-15<br>1 + 9 + 9 + 0 + 0 + 3 + 1 + 5 = 28<br>2 + 8 = 10<br>1 + 0 = 1 → Life Path 1, The Leader</span><span data-lang-text="id">15 Maret 1990 → 1990-03-15<br>1 + 9 + 9 + 0 + 0 + 3 + 1 + 5 = 28<br>2 + 8 = 10<br>1 + 0 = 1 → Jalur Hidup 1, Sang Pemimpin</span></span>
+    </div>
+
+    <div class="example">
+      <h3><span data-lang-text="en">2. A historical date</span><span data-lang-text="id">2. Tanggal bersejarah</span></h3>
+      <span class="calc"><span data-lang-text="en">17 August 1945 → 1 + 9 + 4 + 5 + 0 + 8 + 1 + 7 = 35<br>3 + 5 = 8 → Life Path 8, The Achiever</span><span data-lang-text="id">17 Agustus 1945 → 1 + 9 + 4 + 5 + 0 + 8 + 1 + 7 = 35<br>3 + 5 = 8 → Jalur Hidup 8, Sang Pencapai</span></span>
+      <p><span data-lang-text="en">Short sums are fine too: 1 January 2000 is 2 + 1 + 1 = 4, Life Path 4, The Builder.</span><span data-lang-text="id">Jumlah yang pendek juga sah: 1 Januari 2000 adalah 2 + 1 + 1 = 4, Jalur Hidup 4, Sang Pembangun.</span></p>
+    </div>
+
+    <div class="example">
+      <h3><span data-lang-text="en">3. Master numbers (11, 22, 33)</span><span data-lang-text="id">3. Angka master (11, 22, 33)</span></h3>
+      <p><span data-lang-text="en">Some numerology schools stop at 11, 22 or 33 and call them "master numbers". This app always reduces to a single digit from 1 to 9, so a master number becomes its digit sum.</span><span data-lang-text="id">Sebagian aliran numerologi berhenti di 11, 22, atau 33 dan menyebutnya "angka master". Aplikasi ini selalu mereduksi sampai satu digit dari 1 sampai 9, jadi angka master menjadi jumlah digitnya.</span></p>
+      <span class="calc"><span data-lang-text="en">5 January 1985 → 1 + 9 + 8 + 5 + 0 + 1 + 0 + 5 = 29<br>2 + 9 = 11 (a "master number" elsewhere)<br>1 + 1 = 2 → Life Path 2, The Peacemaker</span><span data-lang-text="id">5 Januari 1985 → 1 + 9 + 8 + 5 + 0 + 1 + 0 + 5 = 29<br>2 + 9 = 11 (disebut "angka master" di aliran lain)<br>1 + 1 = 2 → Jalur Hidup 2, Sang Pendamai</span></span>
+      <p><span data-lang-text="en">If another site shows you an 11 and this app shows a 2, both started from the same arithmetic; only the stopping rule differs.</span><span data-lang-text="id">Jika situs lain menunjukkan 11 dan aplikasi ini menunjukkan 2, keduanya berangkat dari aritmatika yang sama; hanya aturan berhentinya yang berbeda.</span></p>
+    </div>
+
+    <div class="example">
+      <h3><span data-lang-text="en">4. Adding year, month and day separately</span><span data-lang-text="id">4. Menjumlahkan tahun, bulan, dan tanggal secara terpisah</span></h3>
+      <p><span data-lang-text="en">Another common method reduces the year, month and day first, then adds them. For a single-digit result it always lands on the same number, because adding digits never changes the remainder after dividing by 9.</span><span data-lang-text="id">Cara lain yang umum mereduksi tahun, bulan, dan tanggal lebih dulu, baru menjumlahkannya. Untuk hasil satu digit, hasilnya selalu sama, karena menjumlahkan digit tidak pernah mengubah sisa pembagian dengan 9.</span></p>
+      <span class="calc"><span data-lang-text="en">1990 → 1 + 9 + 9 + 0 = 19 → 10 → 1<br>03 → 3<br>15 → 1 + 5 = 6<br>1 + 3 + 6 = 10 → 1 (same Life Path 1 as example 1)</span><span data-lang-text="id">1990 → 1 + 9 + 9 + 0 = 19 → 10 → 1<br>03 → 3<br>15 → 1 + 5 = 6<br>1 + 3 + 6 = 10 → 1 (sama dengan Jalur Hidup 1 di contoh 1)</span></span>
+    </div>
+
+    <div class="example">
+      <h3><span data-lang-text="en">5. Compatibility and the daily insight</span><span data-lang-text="id">5. Kecocokan dan wawasan harian</span></h3>
+      <p><span data-lang-text="en">Compatibility compares two Life Path numbers, not two full birth dates. 15 March 1990 (Life Path 1) and 4 July 1992 (1 + 9 + 9 + 2 + 0 + 7 + 0 + 4 = 32 → 5) give the 1 and 5 pairing, so every 1 and 5 couple reads the same text. The daily insight works the same way: one text per number per day, shared by everyone with that number.</span><span data-lang-text="id">Kecocokan membandingkan dua Angka Jalur Hidup, bukan dua tanggal lahir lengkap. 15 Maret 1990 (Jalur Hidup 1) dan 4 Juli 1992 (1 + 9 + 9 + 2 + 0 + 7 + 0 + 4 = 32 → 5) menghasilkan pasangan 1 dan 5, jadi setiap pasangan 1 dan 5 membaca teks yang sama. Wawasan harian bekerja serupa: satu teks per angka per hari, sama untuk semua orang dengan angka itu.</span></p>
+    </div>
 
     <h2><span data-lang-text="en">The AI's role here</span><span data-lang-text="id">Peran AI di sini</span></h2>
     <p>
