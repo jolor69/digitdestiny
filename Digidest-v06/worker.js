@@ -1,4 +1,5 @@
 import CHAT_KNOWLEDGE from './chat-knowledge.js';
+import ZODIAC_DATA from './zodiac-data.js';
 // Digit Destiny — Cloudflare Worker
 // Routes: /api/calculate  /api/reading  /api/compatibility  /api/daily/:number
 //         /api/telegram/webhook  /api/warm  /api/hero  /api/synthesis
@@ -1257,8 +1258,6 @@ var MONTH_NAMES = {
   en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
   id: ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember']
 };
-var ZODIAC_ID = { Rat: 'Tikus', Ox: 'Kerbau', Tiger: 'Macan', Rabbit: 'Kelinci', Dragon: 'Naga', Snake: 'Ular', Horse: 'Kuda', Goat: 'Kambing', Monkey: 'Monyet', Rooster: 'Ayam', Dog: 'Anjing', Pig: 'Babi',
-  Wood: 'Kayu', Fire: 'Api', Earth: 'Tanah', Metal: 'Logam', Water: 'Air' };
 
 var TG_TEXT = {
   en: {
@@ -1276,7 +1275,7 @@ var TG_TEXT = {
     lifePath: 'Life Path {n}: {arch}\n{steps}\n\n{text}\n\nMore: /reading strengths, /reading shadow, /reading love',
     readingHead: { core: 'Core', strengths: 'Strengths', shadow: 'Shadow', love_work: 'Love and work' },
     readingUsage: 'Choose a part: /reading strengths, /reading shadow or /reading love.',
-    zodiac: 'Chinese zodiac for {year}: {element} {animal}.\nBased on the birth year only. If you were born in January or early February, before Lunar New Year, you may belong to the previous year\'s animal.\n\nThe full zodiac portrait is in the app: ' + APP_DOMAIN,
+    zodiac: '{glyph} Chinese zodiac for {year}: {element} {animal}\n\n{portrait}\n\nBased on the birth year only. If you were born in January or early February, before Lunar New Year, you may belong to the previous year\'s animal.',
     weton: 'Your weton is {weton} ({java}), neptu {wn} + {pn} = {neptu}, wuku {wuku}.\nIf you were born after Maghrib (sunset), traditionally it counts as the next day.\n\n{text}\n\nCompatibility: /jodoh YYYY-MM-DD',
     jodohUsage: 'Send the other person\'s birth date: /jodoh YYYY-MM-DD\n(or two dates: /jodoh YYYY-MM-DD YYYY-MM-DD)',
     jodoh: 'Jodoh: {a} ({na}) + {b} ({nb}) = {total}, remainder {rem} of 8: {cat}\n\n{text}\n\nA cultural reflection, not a verdict on a relationship. How it works: ' + APP_DOMAIN + '/guide-weton',
@@ -1320,7 +1319,7 @@ var TG_TEXT = {
     lifePath: 'Jalur Hidup {n}: {arch}\n{steps}\n\n{text}\n\nLainnya: /reading kekuatan, /reading bayangan, /reading cinta',
     readingHead: { core: 'Inti', strengths: 'Kekuatan', shadow: 'Sisi bayangan', love_work: 'Cinta dan karier' },
     readingUsage: 'Pilih bagian: /reading kekuatan, /reading bayangan atau /reading cinta.',
-    zodiac: 'Zodiak Tionghoa untuk tahun {year}: {animal} {element}.\nBerdasarkan tahun lahir saja. Jika lahir pada Januari atau awal Februari, sebelum Imlek, kamu mungkin termasuk hewan tahun sebelumnya.\n\nPotret zodiak lengkap ada di aplikasi: ' + APP_DOMAIN,
+    zodiac: '{glyph} Zodiak Tionghoa untuk tahun {year}: {animal} {element}\n\n{portrait}\n\nBerdasarkan tahun lahir saja. Jika lahir pada Januari atau awal Februari, sebelum Imlek, kamu mungkin termasuk hewan tahun sebelumnya.',
     weton: 'Wetonmu {java}, neptu {wn} + {pn} = {neptu}, wuku {wuku}.\nJika lahir setelah Maghrib, secara tradisi dihitung sebagai hari berikutnya.\n\n{text}\n\nKecocokan: /jodoh YYYY-MM-DD',
     jodohUsage: 'Kirim tanggal lahir orang tersebut: /jodoh YYYY-MM-DD\n(atau dua tanggal: /jodoh YYYY-MM-DD YYYY-MM-DD)',
     jodoh: 'Jodoh: {a} ({na}) + {b} ({nb}) = {total}, sisa {rem} dari 8: {cat}\n\n{text}\n\nRefleksi budaya, bukan vonis atas suatu hubungan. Cara kerjanya: ' + APP_DOMAIN + '/guide-weton',
@@ -1358,7 +1357,10 @@ function javaWetonName(w) { return (WEEKDAY_JAVA[w.weekday] || w.weekday) + ' ' 
 function zodiacFor(dateStr, lang) {
   var y = parseInt(dateStr.slice(0, 4), 10);
   var el = ZODIAC_ELEMENTS[Math.floor(mod(y - 1984, 10) / 2)], an = ZODIAC_ANIMALS[mod(y - 2020, 12)];
-  return { year: y, element: lang === 'id' ? ZODIAC_ID[el] : el, animal: lang === 'id' ? ZODIAC_ID[an] : an };
+  var r = ZODIAC_DATA.readings[el + ' ' + an] || {};
+  return { year: y, glyph: ZODIAC_DATA.glyphs[an] || '',
+    element: lang === 'id' ? ZODIAC_DATA.elementsId[el] : el, animal: lang === 'id' ? ZODIAC_DATA.animalsId[an] : an,
+    portrait: (lang === 'id' ? r.id : r.en) || r.en || '' };
 }
 function jakartaToday() { return new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 10); }
 
