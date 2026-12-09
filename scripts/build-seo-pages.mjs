@@ -214,7 +214,7 @@ function layout({ lang, path, altPath, title, description, eyebrow, body, jsonLd
 ${body}
     <p class="note">${esc(t.note)}</p>
     <footer>
-      Digit Destiny &middot; <a href="/">Home</a> &middot; <a href="/technology.html">${esc(t.footerHow)}</a> &middot; <a href="/support.html">${esc(t.footerSupport)}</a> &middot; <a href="https://buymeacoffee.com/neulab" target="_blank" rel="noopener">☕ Buy me a coffee</a> &middot; <a href="https://trakteer.id/neulab" target="_blank" rel="noopener">🍵 Trakteer</a>
+      Digit Destiny &middot; <a href="/">Home</a> &middot; <a href="/technology.html">${esc(t.footerHow)}</a> &middot; <a href="/telegram">Telegram</a> &middot; <a href="/support.html">${esc(t.footerSupport)}</a> &middot; <a href="https://buymeacoffee.com/neulab" target="_blank" rel="noopener">☕ Buy me a coffee</a> &middot; <a href="https://trakteer.id/neulab" target="_blank" rel="noopener">🍵 Trakteer</a>
     </footer>
   </div>
   <script>try{localStorage.setItem('dd_lang','${lang}')}catch(e){}</script>
