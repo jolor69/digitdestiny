@@ -29,3 +29,15 @@ crons = ["0 1 * * *", "0 0 * * *"]
 name = "AI_RATE_LIMITER"
 namespace_id = "1001"
 simple = { limit = 10, period = 60 }
+
+# AI chat assistant: per-IP limit on chat questions (each one is a paid AI call).
+[[ratelimits]]
+name = "CHAT_RATE_LIMITER"
+namespace_id = "1002"
+simple = { limit = 6, period = 60 }
+
+# Feedback form: per-IP limit on submissions.
+[[ratelimits]]
+name = "FEEDBACK_RATE_LIMITER"
+namespace_id = "1003"
+simple = { limit = 3, period = 60 }

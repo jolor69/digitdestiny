@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "Digidest-v06/worker.js"
+      - "Digidest-v06/chat-knowledge.js"
       - "Digidest-v06/wrangler.toml"
       - ".github/workflows/deploy-worker.yml"
   workflow_dispatch: {}
