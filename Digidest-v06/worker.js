@@ -1380,6 +1380,11 @@ async function handleWarm(req, env) {
   if (n === 'weton') {
     var wetonForce = url.searchParams.get('force') === '1';
     var wetonLangs = ['en', 'id'];
+    // At most &batch= AI calls per request (default 8): keeps each call well under
+    // the Workers subrequest limit and HTTP timeouts. Re-run until remaining is 0.
+    var wetonBatch = parseInt(url.searchParams.get('batch'), 10);
+    if (!wetonBatch || wetonBatch < 1 || wetonBatch > 20) wetonBatch = 8;
+    var wetonCalls = 0;
 
     for (var wli2 = 0; wli2 < wetonLangs.length; wli2++) {
       var wlang2 = wetonLangs[wli2];
@@ -1395,8 +1400,10 @@ async function handleWarm(req, env) {
               continue;
             }
           }
+          if (wetonCalls >= wetonBatch) { results.push({ key: wetonKey, status: 'deferred' }); continue; }
+          wetonCalls++;
           var wetonNeptu = WEEKDAY_NEPTU[wdi] + PASARAN_NEPTU[PASARAN_ORDER[wpi]];
-          var wetonData = { weton_name: wetonName, neptu: wetonNeptu, wuku: '' };
+          var wetonData = { weton_name: wetonName, neptu: wetonNeptu };
           var wetonPrompt = buildWetonPrompt('weton_character', wetonData, wlang2);
           var wetonText = await callAI(env, wetonPrompt.system, wetonPrompt.user);
           wetonText = stripMarkdown(wetonText);
@@ -1419,6 +1426,8 @@ async function handleWarm(req, env) {
             continue;
           }
         }
+        if (wetonCalls >= wetonBatch) { results.push({ key: compatKey, status: 'deferred' }); continue; }
+        wetonCalls++;
         var compatPrompt = buildWetonPrompt('weton_compat', { category: category, meaning: JODOH_MEANING[category] }, wlang2);
         var compatText = await callAI(env, compatPrompt.system, compatPrompt.user);
         compatText = stripMarkdown(compatText);
@@ -1434,7 +1443,8 @@ async function handleWarm(req, env) {
     var wgen = results.filter(function(r) { return r.status === 'generated'; }).length;
     var walready = results.filter(function(r) { return r.status === 'already_cached'; }).length;
     var wfail = results.filter(function(r) { return r.status === 'ai_failed'; }).length;
-    return jsonResponse({ ok: true, number: 'weton', generated: wgen, already_cached: walready, failed: wfail, detail: results });
+    var wleft = results.filter(function(r) { return r.status === 'deferred'; }).length;
+    return jsonResponse({ ok: true, number: 'weton', generated: wgen, already_cached: walready, failed: wfail, remaining: wleft, detail: results });
   }
 
   // ?n=1..9 — warm one life path number (4 types x 2 langs = 8 AI calls max)
