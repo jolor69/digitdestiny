@@ -41,32 +41,48 @@
 - Deploy = push to `main` (`.github/workflows/deploy-worker.yml`, `deploy-pages.yml`). Default local wrangler login is ai.neulab.inc, which cannot touch this account; use the dashboard or `XDG_CONFIG_HOME=~/.wrangler-neuralstocks npx wrangler login` with neuralstocks.dev.
 - Regenerate SEO pages: `node scripts/build-seo-pages.mjs --refresh` (pulls cached readings from the live API; skips weton pages if any reading mentions wuku). Without `--refresh` it rebuilds from `scripts/seo-content.json`.
 - Admin warm: `curl -H "Authorization: Bearer $SECRET" "https://digit-destiny-api.neuralstocks-dev.workers.dev/api/warm?n=weton"` (repeat until `remaining` is 0). Uncached readings can also be generated through the public endpoints, paced under the rate limit.
-- Cache keys: readings `v2:reading:`, daily `v2:daily:`, synthesis `v2:synthesis:`, weton `v3:weton:reading:`, jodoh `v2:weton:compat:`; donations `donation:{stripe,paypal,mayar}:`.
+- Cache keys: readings `v2:reading:`, daily `v2:daily:`, synthesis `v2:synthesis:`, weton `v3:weton:reading:`, jodoh `v2:weton:compat:`, formula good-day `v3:weton:goodday:`; donations `do## Follow-up sessions (2026-12-09 → 12-10)
 
----
+All pushed to `main` and deployed (Worker `digit-destiny-api` + Pages `digit-destiny-v06`, both on Cloudflare account **neuralstocks.dev**). Last commit at the time of writing: `019cc7c`.
 
-## Follow-up session (2026-12-09, later)
+**Completed**
 
-All pushed to `main` and deployed:
-- `f5a7f11` Telegram webhook fails closed if `DIGDEST_TELEGRAM_WEBHOOK_SECRET` is unset; constant-time compare. Verified live: 403 without/with wrong header.
-- `58b1ac4` `validateWetonReading()` in worker.js: weton readings are rejected before caching if they mention wuku or if any `<word> <pasaran>` pair names the wrong day/pasaran or an invented capitalised name. Used in `/api/weton/reading` and `/api/warm?n=weton` (status `rejected_or_failed`). Tested: 0 false positives on all 70 cached readings.
-- `c1ab110` Accessibility: contrast fixes (footer, notes, inline links, app banners) + guide box headings h3→h2. Lighthouse a11y 100 on app, guides, support, technology, SEO pages.
-- `f8cfbc6` Cloudflare Web Analytics (account neuralstocks.dev, site `digitdestiny.neulab.xyz`, manual JS snippet since the zone is in ai.neulab.inc). Beacon on every page incl. generated SEO pages. Dashboard: Analytics → Web analytics.
-- `ae54643` index.html split: inline CSS → `Upload/app.css`, inline JS → `Upload/app.js` (classic script, still global functions).
-- `247628a` Share image card: 1080×1350 PNG drawn on canvas (number, archetype, zodiac, weton if computed, first sentence, URL). "Share" sends the image via Web Share where supported (pre-rendered for Safari), else text; new "Save Image" button downloads it.
+Security, quality, infrastructure
+- `f5a7f11` Telegram webhook fails closed without `DIGDEST_TELEGRAM_WEBHOOK_SECRET`; constant-time compare (verified live: 403).
+- `58b1ac4` `validateWetonReading()`: weton AI texts that mention wuku or a wrong/invented day+pasaran are rejected before caching (0 false positives on the 70 cached readings).
+- `c1ab110` Accessibility: Lighthouse a11y 100 on app, guides, support, technology, SEO pages (re-checked with the chat widget: still 100).
+- `f8cfbc6` Cloudflare Web Analytics (neuralstocks.dev dashboard → Web analytics, site `digitdestiny.neulab.xyz`; manual beacon on every page).
+- `ae54643` `index.html` split into `Upload/app.css` + `Upload/app.js` (classic script, global functions, `state` is global).
 
-- `a6da6e1` Good-day calendar + formula petungan + /today:
-  - New event types (method `formula`, labelled "from secondary sources"): `building_house` ((day+pasaran neptu) mod 4: Guru/Ratu good), `moving_house_pancasuda` ((birth neptu + day neptu) mod 5: Sri/Lungguh/Gedhong good; needs `birth_date`), `wedding_month` (Suro/Mulud/Poso/Apit avoided; Javanese month ≈ Umm al-Qura Hijri month via Intl). Sources and worked-example checks are in the worker.js comment above `PETUNGAN_FORMULAS`. The 4 old types are unchanged and now labelled "general practice".
-  - `POST /api/weton/calendar {event_type, month:'YYYY-MM', birth_date?, lang}`: no AI, no KV. `GET /api/today?lang=`: Jakarta date's weton, neptu, Javanese month, building/wedding verdicts.
-  - Formula AI texts are cached per category under `v3:weton:goodday:<lang>:<type>:f:<Category>`. One bad v2 text (`v2:weton:goodday:id:moving_house_pancasuda:f:Lungguh`, with a title line and the raw key) is orphaned and harmless.
-  - App: month calendar under the petungan form (tap a day → reading); verdict line shows the arithmetic.
-  - `/today` (`Upload/today.html`): today's Javanese day + two good-day notes + daily insight for a remembered Life Path number (`localStorage dd_today_number`, falls back to the first saved profile; the app sets it on reveal). Linked in the nav and the sitemap (95 URLs).
+Features
+- `247628a`, `25a163d` **Share image card** (`renderShareCard` in app.js): 1080×1350 PNG, frame inset 96px (some viewers draw their toolbar over the image edge), quote ≤5 lines; Web Share with pre-rendered file for Safari, else download.
+- `a6da6e1` **Formula petungan + calendar + /today**: `building_house` (mod 4), `moving_house_pancasuda` (mod 5, needs birth date), `wedding_month` (Suro/Mulud/Poso/Apit avoided; Javanese month ≈ Umm al-Qura via Intl). Sources in the comment above `PETUNGAN_FORMULAS`. `POST /api/weton/calendar`, `GET /api/today`. `/today` page.
+- `abeeb1b` **Maghrib fix**: a birth at/after Maghrib moves the weton FORWARD a day.
+- `2c9077e`..`940d3f2` **AI chat + feedback widget** (`Upload/assistant.js/.css`, every page, bottom-left "Ask/Tanya"; `#ask`/`#feedback` links open it; follows in-page language switches):
+  - `POST /api/chat`: rules + server-computed FACTS (dates in the question, user's birth date) + `Digidest-v06/chat-knowledge.js`. `CHAT_RATE_LIMITER` 6/min, 10 turns × 1000 chars, not stored.
+  - `POST /api/feedback`: KV `feedback:<iso>:<rand>` (1 year, no IP) + Telegram alert to `DIGDEST_TELEGRAM_OWNER_CHAT_ID = "6031779675"` (wrangler.toml var). Honeypot + `FEEDBACK_RATE_LIMITER` 3/min. List: `curl -H "Authorization: Bearer $DIGDEST_ADMIN_SECRET" ".../api/feedback?limit=50"`. Feedback is Telegram-only by decision (no email).
+  - `b343e6a` Web feedback returns a one-time link `t.me/DigitDestinyBot?start=fb_<token>` (KV `fbtok:`, 30 days). When the sender taps Start, their chat is linked to the feedback, their language saved, and the owner gets a ready `/reply <chatId> …` line.
+- `0c4fa9a`, `75f92b2` **Telegram bot = full app** (`processTelegramMessage`, texts `TG_TEXT` en/id): /start date, /number, /reading, /zodiac (full portrait), /weton, /today, /jodoh, /match, /goodday house|move|wedding [YYYY-MM], /check, /myprofile, /feedback, /lang, /daily on|off, /forget, /help (+ Indonesian aliases); free text → AI assistant (`tgchat:` 1h). `tg:<chatId>` = {number, birth_date, lang, active}. Replies via `ctx.waitUntil`. Menu set by setMyCommands when `TG_COMMANDS_VERSION` changes. Owner-only `/reply`, `/chatid`. Morning message 01:00 UTC (08:00 WIB) in the user's language.
+- `6cc4da5`, `019cc7c` **`/telegram` page** (why Telegram vs web, 6 setup steps, command table, example chats, privacy, troubleshooting); in the top nav, every footer, sitemap (96 URLs) and chat knowledge.
 
-Remaining ideas: web push/email for the daily insight (decided against for now), single cache-version constant for `v2:` keys, check the formula rules against a printed Betaljemur Adammakna if one turns up. Known gap: legacy petungan prompts still pass the raw event key (e.g. "moving_house") to the AI; their cached v2 texts may contain it.
-- `abeeb1b` Weton guide "Worked examples / Contoh perhitungan" (neptu tables + 6 examples, all computed by the worker). **Maghrib fix:** `resolveJavaneseDate()` now moves a birth at/after Maghrib FORWARD a day (Thursday night = malam Jumat); it used to move pre-Maghrib births back a day. Only affects users who enter a birth time; weton readings are cached per weton so no cache change was needed.
-- `2c9077e`..`940d3f2` **AI chat + feedback** (widget `Upload/assistant.js/.css` on every page, bottom-left "Ask"; `#ask` / `#feedback` links open it):
-  - `POST /api/chat`: system prompt = rules + FACTS computed server-side (today's weton; the user's birth date from the app; up to 3 dates parsed from the question → life path, zodiac, weton, building/wedding/Pancasuda verdicts, jodoh) + `Digidest-v06/chat-knowledge.js`. **Regenerate knowledge after editing any guide: `node scripts/build-chat-knowledge.mjs`.** `CHAT_RATE_LIMITER` 6/min/IP, max 10 turns × 1000 chars, 500 output tokens, conversations not stored (sessionStorage only).
-  - `POST /api/feedback` → KV `feedback:<iso>:<rand>` (365-day TTL, no IP) + Telegram to `DIGDEST_TELEGRAM_OWNER_CHAT_ID` (plain var in wrangler.toml, set to the owner chat). Honeypot + `FEEDBACK_RATE_LIMITER` 3/min. Read them: `curl -H "Authorization: Bearer $SECRET" ".../api/feedback?limit=50"`. One test entry ("TEST from Claude setup") exists.
-  - Bot `/chatid` replies with the chat's ID (to fill in the owner var).
-- Zodiac portraits for the bot: `Digidest-v06/zodiac-data.js`, generated from `Upload/app.js` ZODIAC_READINGS by `node scripts/build-chat-knowledge.mjs` (re-run after editing portraits).
-- **Telegram bot = full app** (worker.js `processTelegramMessage`, texts in `TG_TEXT` en/id): /start date, /number, /reading, /zodiac, /weton, /today (+Javanese day), /jodoh, /match, /goodday house|move|wedding [YYYY-MM], /check, /myprofile, /feedback, /lang, /daily on|off, /forget, /help; free text → AI assistant (history in KV `tgchat:<id>`, 1h TTL, CHAT_RATE_LIMITER keyed by chat). Record `tg:<id>` now also stores `birth_date` and `lang` (old subscribers are asked to /start again for date-based commands). Replies run in `ctx.waitUntil`. Command menu is set via setMyCommands on the first webhook after a bump of `TG_COMMANDS_VERSION` (flag `tgmeta:commands`). Owner-only `/reply <chatId> <text>` answers a feedback sender. Web feedback returns a one-time link `t.me/DigitDestinyBot?start=fb_<token>` (KV `fbtok:`, 30 days); when the sender taps Start the owner gets a `/reply <chatId>` line.
+Content and language
+- Worked examples in all three guides: weton (`abeeb1b`, 6 + Sources section `8c4155e`), numerology and zodiac (`cd8b838`; Lunar New Year cases checked with Intl chinese calendar). Numerology guide no longer claims Destiny/Soul Urge numbers.
+- `d1f0213` Indonesian archetypes (Sang Pemimpin…) in the bot, chat and web result (`ARCHETYPES_ID` in worker.js mirrors app.js; `/api/calculate` returns `archetype_id`).
+- `25a163d`, `a291df0` Indonesian AI prompts now get Indonesian archetype/zodiac names. `idTextStale()` treats cached Indonesian readings/synthesis containing English names ("sang Peacemaker") as stale → regenerated on request. All 36 Indonesian readings regenerated/verified; `/id/jalur-hidup/*` rebuilt.
+- `f35f130` Indonesian zodiac names are animal first everywhere (Ayam Jantan Tanah); English stays element first.
+
+**Status**
+- Live: https://digitdestiny.neulab.xyz (app, `/today`, `/telegram`, guides, 88 SEO pages), API https://digit-destiny-api.neuralstocks-dev.workers.dev, bot @DigitDestinyBot.
+- Feedback alerts confirmed arriving in the owner's Telegram. Two test entries exist ("TEST from Claude setup").
+- Not yet verified live by a human: the web-feedback → "Get the reply on Telegram" → `/reply` flow (mock-tested only).
+
+**Next steps**
+1. [MANUAL] Send a Masukan from the site, tap the Telegram link, press Start, answer with the `/reply` line.
+2. [MANUAL] In Telegram, check the "/" menu lists all commands (set on the first webhook after deploy).
+3. [OPTIONAL] Older Indonesian Combined portraits (`v2:synthesis:id:*`) with element-first Indonesian names are not detected as stale; they refresh only if regenerated.
+4. [IDEAS] Single cache-version constant for `v2:` keys; check formula petungan against a printed Betaljemur Adammakna; legacy petungan prompts still pass raw event keys (e.g. "moving_house") to the AI; `callAI()` sends `system` as a top-level field (OpenRouter may ignore it; `callAIChat()` uses a system message correctly).
+
+**Context for the next session**
+- Regenerate after edits: `node scripts/build-chat-knowledge.mjs` (guides or the `/telegram` page → `chat-knowledge.js`; app.js zodiac portraits → `zodiac-data.js`), `node scripts/build-seo-pages.mjs [--refresh]` (SEO pages, sitemap, footer template).
+- Bot changes: bump `TG_COMMANDS_VERSION` if the command list changes. Test locally with a mocked fetch/KV harness (pattern: import worker.js default, call `fetch` with a webhook Request carrying `X-Telegram-Bot-Api-Secret-Token`).
+- Telegram deep links only allow `[A-Za-z0-9_-]` in `start=`; the web app's Telegram button uses `?start=YYYY-MM-DD`.
